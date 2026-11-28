@@ -12,9 +12,6 @@
         "CreativeModeTabMixin",
         "FluidShellProjectileMixin",
         "FluidNetworkMixin",
-        "FluidPipeBlockMixin",
-        "FluidPropagatorMixin",
-        "PipeTransportBehaviourMixin",
         "RecipeManagerMixin",
         "RedstoneLinkNetworkHandlerMixin",
         "SchematicPlacePacketMixin"

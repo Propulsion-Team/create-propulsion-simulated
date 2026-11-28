@@ -27,8 +27,6 @@ public class PlatinumPipeBlock extends FluidPipeBlock {
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        // Not delegating to super: it briefly places a copper glass pipe, which makes
-        // neighbouring platinum pipes disconnect.
         if (tryRemoveBracket(context)) {
             return InteractionResult.SUCCESS;
         }
