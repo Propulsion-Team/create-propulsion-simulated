@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class PropulsionPackets {
-    private static final String NETWORK_PROTOCOL_VERSION = "6";
+    private static final String NETWORK_PROTOCOL_VERSION = "7";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(NETWORK_PROTOCOL_VERSION);
@@ -36,6 +36,11 @@ public class PropulsionPackets {
             LidarSettingsPacket.TYPE,
             LidarSettingsPacket.STREAM_CODEC,
             LidarSettingsPacket::handle
+        );
+        registrar.playToServer(
+            ActivationLinkApplyPacket.TYPE,
+            ActivationLinkApplyPacket.STREAM_CODEC,
+            ActivationLinkApplyPacket::handle
         );
         registrar.playToClient(
             LidarDebugPacket.TYPE,

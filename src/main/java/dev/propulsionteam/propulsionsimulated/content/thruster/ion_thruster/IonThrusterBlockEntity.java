@@ -120,6 +120,7 @@ public class IonThrusterBlockEntity extends ThrusterBlockEntity {
             behaviours.add(computerBehaviour = new ComputerBehaviour(this));
         }
         behaviours.add(new ThrusterDamager(this));
+        addActivationLink(behaviours);
     }
 
     @Override

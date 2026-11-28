@@ -207,7 +207,7 @@ public class ThrusterBlockEntity extends AbstractThrusterBlockEntity {
             level.setBlock(worldPosition, state.setValue(ThrusterBlock.MULTIBLOCK, false), Block.UPDATE_CLIENTS);
             state = getBlockState();
         }
-        setRedstoneInput(level.getBestNeighborSignal(worldPosition));
+        setRedstonePower(level.getBestNeighborSignal(worldPosition));
         calculateObstruction(level, worldPosition, state.getValue(AbstractThrusterBlock.FACING));
         invalidateCapabilities();
         setChanged();

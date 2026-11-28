@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
 import dev.propulsionteam.propulsionsimulated.compat.PropulsionCompatibility;
 import dev.propulsionteam.propulsionsimulated.compat.computercraft.ComputerBehaviour;
+import dev.propulsionteam.propulsionsimulated.content.thruster.vector_thruster.VectorRedstoneLinkBehaviour;
 import dev.propulsionteam.propulsionsimulated.particles.plume.PlumeParticleData;
 import dev.propulsionteam.propulsionsimulated.particles.ParticleScale;
 import dev.propulsionteam.propulsionsimulated.particles.ion.IonParticleData;
@@ -132,6 +133,9 @@ public abstract class AbstractThrusterBlockEntity extends SmartBlockEntity
     protected ControlMode controlMode = ControlMode.NORMAL;
     protected int redstoneInput = 0;
     protected float digitalInput = 0.0f;
+    protected int neighborPower = 0;
+    protected int activationLinkPower = 0;
+    protected VectorRedstoneLinkBehaviour activationLink;
 
     public AbstractThrusterBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
@@ -208,6 +212,24 @@ public abstract class AbstractThrusterBlockEntity extends SmartBlockEntity
             }
         }
         behaviours.add(new ThrusterDamager(this));
+        addActivationLink(behaviours);
+    }
+
+    protected void addActivationLink(List<BlockEntityBehaviour> behaviours) {
+        activationLink = VectorRedstoneLinkBehaviour.receiver(this, VectorRedstoneLinkBehaviour.ACTIVATION_TYPE, "Activation",
+                power -> {
+                    activationLinkPower = power;
+                    onActivationLinkPower();
+                });
+        behaviours.add(activationLink);
+    }
+
+    protected void onActivationLinkPower() {
+        setRedstoneInput(java.lang.Math.max(neighborPower, activationLinkPower));
+    }
+
+    public VectorRedstoneLinkBehaviour getActivationLink() {
+        return activationLink;
     }
 
     @Override
@@ -693,7 +715,8 @@ public abstract class AbstractThrusterBlockEntity extends SmartBlockEntity
     }
 
     public void setRedstonePower(int power) {
-        setRedstoneInput(power);
+        neighborPower = power;
+        setRedstoneInput(java.lang.Math.max(power, activationLinkPower));
     }
 
     public boolean tryConsumeFuelBucket(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.item.ItemStack heldStack) {
@@ -758,7 +781,7 @@ public abstract class AbstractThrusterBlockEntity extends SmartBlockEntity
         previousParticleNozzleVelocity = Vec3.ZERO;
         particleEmissionCarry = 0.0d;
         if (newLevel != null) {
-            setRedstoneInput(newLevel.getBestNeighborSignal(newPos));
+            setRedstonePower(newLevel.getBestNeighborSignal(newPos));
             calculateObstruction(newLevel, newPos, state.getValue(AbstractThrusterBlock.FACING));
             dirtyThrust();
         }

@@ -40,6 +40,7 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
     public SmartFluidTankBehaviour tank;
     public VectorRedstoneLinkBehaviour[] links;
     private final int[] wirelessPower = new int[4];
+    private int activationLinkPower;
     private final float[] overridePower = {-1, -1, -1, -1};
     private final float[] nozzlePower = new float[4];
     private final float[] syncedPower = new float[4];
@@ -143,6 +144,11 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
                     });
             behaviours.add(links[i]);
         }
+        behaviours.add(VectorRedstoneLinkBehaviour.receiver(this, VectorRedstoneLinkBehaviour.ACTIVATION_TYPE, "Activation",
+                power -> {
+                    activationLinkPower = power;
+                    refreshPower();
+                }));
     }
 
     @Override
@@ -179,7 +185,7 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
         for (int i = 0; i < links.length; i++) {
             Direction side = RcsOrientation.direction(RcsOrientation.exhaust(isSingle(), i), RcsThrusterBlock.normal(getBlockState()));
             int signal = isSingle() ? level.getBestNeighborSignal(worldPosition) : level.getSignal(worldPosition.relative(side), side);
-            float level = overridePower[i] >= 0 ? overridePower[i] : Math.max(signal, wirelessPower[i]) / 15f;
+            float level = overridePower[i] >= 0 ? overridePower[i] : Math.max(Math.max(signal, wirelessPower[i]), activationLinkPower) / 15f;
             power[i] = level;
             if (level > 0) mask |= 1 << i;
         }

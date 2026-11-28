@@ -56,6 +56,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import dev.propulsionteam.propulsionsimulated.content.lidar.LidarScreen;
+import dev.propulsionteam.propulsionsimulated.content.thruster.ActivationLinkScreen;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionMenuTypes;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -80,6 +81,7 @@ public class ModClientEvents {
     @SubscribeEvent
     public static void registerMenuScreens(RegisterMenuScreensEvent event) {
         event.register(PropulsionMenuTypes.LIDAR.get(), LidarScreen::new);
+        event.register(PropulsionMenuTypes.ACTIVATION_LINK.get(), ActivationLinkScreen::new);
     }
 
     @SubscribeEvent

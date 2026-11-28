@@ -26,6 +26,7 @@ public class VectorRedstoneLinkBehaviour extends BlockEntityBehaviour implements
     public static final BehaviourType<VectorRedstoneLinkBehaviour> EAST_TYPE = new BehaviourType<>();
     public static final BehaviourType<VectorRedstoneLinkBehaviour> DOWN_TYPE = new BehaviourType<>();
     public static final BehaviourType<VectorRedstoneLinkBehaviour> UP_TYPE = new BehaviourType<>();
+    public static final BehaviourType<VectorRedstoneLinkBehaviour> ACTIVATION_TYPE = new BehaviourType<>();
 
     public static final java.util.List<BehaviourType<VectorRedstoneLinkBehaviour>> RCS_TYPES = java.util.List.of(
             new BehaviourType<>(), new BehaviourType<>(), new BehaviourType<>(), new BehaviourType<>());
@@ -67,6 +68,11 @@ public class VectorRedstoneLinkBehaviour extends BlockEntityBehaviour implements
         behaviour.signalCallback = signalCallback;
         behaviour.mode = Mode.RECEIVE;
         return behaviour;
+    }
+
+    public static VectorRedstoneLinkBehaviour receiver(SmartBlockEntity be,
+            BehaviourType<VectorRedstoneLinkBehaviour> type, String sideKey, IntConsumer signalCallback) {
+        return receiver(be, Pair.of(null, null), type, sideKey, signalCallback);
     }
 
     public static VectorRedstoneLinkBehaviour transmitter(SmartBlockEntity be,
@@ -189,6 +195,8 @@ public class VectorRedstoneLinkBehaviour extends BlockEntityBehaviour implements
     }
 
     public boolean testHit(Boolean first, Vec3 hit) {
+        ValueBoxTransform slot = first ? firstSlot : secondSlot;
+        if (slot == null) return false;
         BlockState state = blockEntity.getBlockState();
         Vec3 localHit = hit.subtract(Vec3.atLowerCornerOf(blockEntity.getBlockPos()));
         return (first ? firstSlot : secondSlot).testHit(getWorld(), getPos(), state, localHit);

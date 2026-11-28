@@ -31,7 +31,7 @@ final class ThrusterComputerHelpers {
     static void returnToRedstone(AbstractThrusterBlockEntity be) {
         be.setDigitalInput(0.0f);
         if (be.getLevel() != null) {
-            be.setRedstoneInput(be.getLevel().getBestNeighborSignal(be.getBlockPos()));
+            be.setRedstonePower(be.getLevel().getBestNeighborSignal(be.getBlockPos()));
         }
         be.setControlMode(AbstractThrusterBlockEntity.ControlMode.NORMAL);
     }

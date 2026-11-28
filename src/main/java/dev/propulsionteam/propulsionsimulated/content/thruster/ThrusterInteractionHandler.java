@@ -10,6 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class ThrusterInteractionHandler {
     public static boolean handleInteraction(BlockEntity blockEntity, Player player, InteractionHand hand) {
+        if (blockEntity == null) return false;
+        if (player.isShiftKeyDown())
+            return hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()
+                    && ActivationLinkMenu.open(blockEntity.getLevel(), blockEntity.getBlockPos(), player);
         return PropulsionCoreBehaviour.handleInteraction(blockEntity, player, hand)
                 || SoundMufflerBehaviour.handleInteraction(blockEntity, player, hand)
                 || handleDyeInteraction(blockEntity, player, hand);
