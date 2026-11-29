@@ -40,12 +40,11 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
     public SmartFluidTankBehaviour tank;
     public VectorRedstoneLinkBehaviour[] links;
     private final int[] wirelessPower = new int[4];
-    private int activationLinkPower;
     private final float[] overridePower = {-1, -1, -1, -1};
     private final float[] nozzlePower = new float[4];
     private final float[] syncedPower = new float[4];
     private int syncedMask;
-    private long lastSync = Long.MIN_VALUE;
+    private long lastSync = Long.MIN_VALUE / 2;
     private double drainAccumulator;
     public AbstractComputerBehaviour computerBehaviour;
     private volatile int activeMask;
@@ -144,12 +143,9 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
                     });
             behaviours.add(links[i]);
         }
-        behaviours.add(VectorRedstoneLinkBehaviour.receiver(this, VectorRedstoneLinkBehaviour.ACTIVATION_TYPE, "Activation",
-                power -> {
-                    activationLinkPower = power;
-                    refreshPower();
-                }));
     }
+
+    public VectorRedstoneLinkBehaviour getActivationLink() { return isSingle() ? links[0] : null; }
 
     @Override
     public void initialize() {
@@ -184,14 +180,21 @@ public class RcsThrusterBlockEntity extends SmartBlockEntity implements BlockEnt
         float[] power = new float[4];
         for (int i = 0; i < links.length; i++) {
             Direction side = RcsOrientation.direction(RcsOrientation.exhaust(isSingle(), i), RcsThrusterBlock.normal(getBlockState()));
-            int signal = isSingle() ? level.getBestNeighborSignal(worldPosition) : level.getSignal(worldPosition.relative(side), side);
-            float level = overridePower[i] >= 0 ? overridePower[i] : Math.max(Math.max(signal, wirelessPower[i]), activationLinkPower) / 15f;
+            int signal = isSingle() ? level.getBestNeighborSignal(worldPosition)
+                    : Math.max(level.getSignal(worldPosition.relative(side), side), mountSignal(side));
+            float level = overridePower[i] >= 0 ? overridePower[i] : Math.max(signal, wirelessPower[i]) / 15f;
             power[i] = level;
             if (level > 0) mask |= 1 << i;
         }
         System.arraycopy(power, 0, nozzlePower, 0, 4);
         activeMask = mask;
         syncPower();
+    }
+
+    private int mountSignal(Direction side) {
+        BlockPos mount = worldPosition.relative(RcsThrusterBlock.normal(getBlockState()).getOpposite());
+        if (!level.getBlockState(mount).isRedstoneConductor(level, mount)) return 0;
+        return level.getDirectSignal(mount.relative(side), side);
     }
 
     private void syncPower() {

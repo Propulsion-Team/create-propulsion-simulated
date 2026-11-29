@@ -2,6 +2,7 @@ package dev.propulsionteam.propulsionsimulated.content.thruster;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import dev.propulsionteam.propulsionsimulated.content.thruster.rcs_thruster.RcsThrusterBlockEntity;
 import dev.propulsionteam.propulsionsimulated.content.thruster.vector_thruster.VectorRedstoneLinkBehaviour;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionMenuTypes;
 import dev.ryanhcode.sable.Sable;
@@ -52,6 +53,7 @@ public class ActivationLinkMenu extends GhostItemMenu<SmartBlockEntity> {
     }
 
     private static VectorRedstoneLinkBehaviour link(SmartBlockEntity thruster) {
+        if (thruster instanceof RcsThrusterBlockEntity rcs) return rcs.getActivationLink();
         return thruster.getBehaviour(VectorRedstoneLinkBehaviour.ACTIVATION_TYPE);
     }
 
