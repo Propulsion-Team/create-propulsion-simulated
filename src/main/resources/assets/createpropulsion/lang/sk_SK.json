@@ -32,7 +32,7 @@
     "item.createpropulsion.super_bucket.tooltip.condition4": "Crouch + right-click a filled container (empty bucket)",
     "item.createpropulsion.super_bucket.tooltip.behaviour4": "_Empty_ the container and discard its fluid. The bucket stays _empty_.",
     "createpropulsion.single_rcs_thruster.tooltip.summary": "Produkuje pevný ťah, pokiaľ je napájaná redstonom alebo svojím redstonovým prepojovačom. Nepotrebuje žiadne palivo ani energiu.",
-    "createpropulsion.rcs_thruster.tooltip.summary": "Štyri dýzy poskytujú pevný ťah nezávisle od seba. Napájaj dýzu z jej strany alebo redstonovým prepojovačom. Nepotrebuje žiadne palivo ani energiu.",
+    "createpropulsion.rcs_thruster.tooltip.summary": "Four nozzles provide fixed thrust independently. Power a nozzle from its side, through that side of the mounting block, or by Redstone Link. Requires no fuel or energy.",
     "createpropulsion.subtitle.rcs_loop": "RCS tryska horí",
     "createpropulsion.subtitle.rcs_off": "Zastavenie RCS trysky",
     "block.createpropulsion.single_rcs_thruster": "Samostatná RCS tryska",
