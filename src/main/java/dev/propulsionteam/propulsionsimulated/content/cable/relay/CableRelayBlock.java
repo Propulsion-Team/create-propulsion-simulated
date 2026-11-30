@@ -165,9 +165,8 @@ public class CableRelayBlock extends Block implements IBE<CableRelayBlockEntity>
             BlockPos neighborPos = relayPos.relative(dir);
             if (level.getBlockState(neighborPos).getBlock() instanceof CableRelayBlock) continue;
 
-            Direction towardRelay = dir.getOpposite();
-            int weak = level.getSignal(neighborPos, towardRelay);
-            int strong = level.getDirectSignal(neighborPos, towardRelay);
+            int weak = level.getSignal(neighborPos, dir);
+            int strong = level.getDirectSignal(neighborPos, dir);
             maxSignal = Math.max(maxSignal, Math.max(weak, strong));
             if (maxSignal >= 15) {
                 return maxSignal;
