@@ -103,6 +103,10 @@ public class PropulsionConfig {
     public static final Map<String, ModConfigSpec.BooleanValue> ITEM_ENABLED = new LinkedHashMap<>();
 
     // ── Common: fuels ───────────────────────────────────────────────────────
+    private static final String LAVA_FUEL_ID = "minecraft:lava";
+    public static final ModConfigSpec.BooleanValue LAVA_FUEL_ENABLED;
+    public static final ModConfigSpec.IntValue LAVA_FUEL_EFFICIENCY;
+    public static final ModConfigSpec.IntValue LAVA_FUEL_BURN_RATE;
     public static final Map<String, ModConfigSpec.IntValue> FUEL_EFFICIENCY_ENTRIES = new LinkedHashMap<>();
     public static final Map<String, ModConfigSpec.IntValue> FUEL_BURN_RATE_ENTRIES = new LinkedHashMap<>();
     public static final Map<String, ModConfigSpec.ConfigValue<String>> CORAL_FUEL_CONVERSION_RATE_ENTRIES = new LinkedHashMap<>();
@@ -317,6 +321,15 @@ public class PropulsionConfig {
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.comment("Fuel tables.").push("fuels");
+        COMMON_BUILDER.comment("Lava as a fluid fuel for thrusters and liquid burners.").push("lava");
+        LAVA_FUEL_ENABLED = COMMON_BUILDER.comment(
+                        "If false, lava cannot be used as fuel, even if a datapack, script or additionalThrusterFuelLines defines it.")
+                .define("enabled", true);
+        LAVA_FUEL_EFFICIENCY = COMMON_BUILDER.comment("Fuel efficiency percentage for lava.")
+                .defineInRange("efficiency", 75, 0, 10000);
+        LAVA_FUEL_BURN_RATE = COMMON_BUILDER.comment("Fuel burn rate percentage for lava.")
+                .defineInRange("burnRate", 100, 0, 10000);
+        COMMON_BUILDER.pop();
         COMMON_BUILDER.comment("Thruster fuel properties by fluid id. Efficiency and burn rate are percentages.");
         COMMON_BUILDER.push("fuelProperties");
         for (String entry : defaultFuelProperties()) {
@@ -440,8 +453,6 @@ public class PropulsionConfig {
     private static List<String> defaultFuelProperties() {
         return new ArrayList<>(List.of(
                 "createpropulsion:turpentine=100,150",
-
-                "minecraft:lava=75,100",
 
                 "ad_astra:cryo_fuel=230,60",
                 "ad_astra:fuel=115,100",
@@ -663,6 +674,18 @@ public class PropulsionConfig {
             }
         }
 
+        if (merged.isEmpty()) {
+            // Table config not ready: fall back to the built-in table.
+            for (String entry : defaultFuelProperties()) {
+                String[] split = entry.split("=", 2);
+                merged.put(split[0], split[1]);
+            }
+        }
+
+        if (isLavaFuelEnabled()) {
+            merged.put(LAVA_FUEL_ID, orDefault(LAVA_FUEL_EFFICIENCY) + "," + orDefault(LAVA_FUEL_BURN_RATE));
+        }
+
         try {
             for (String raw : ADDITIONAL_THRUSTER_FUEL_PROPERTY_LINES.get().split(";")) {
                 String line = raw.trim();
@@ -681,15 +704,15 @@ public class PropulsionConfig {
             // ignore until config load completes
         }
 
-        if (merged.isEmpty()) {
-            return defaultFuelProperties();
-        }
-
         List<String> out = new ArrayList<>(merged.size());
         for (Map.Entry<String, String> e : merged.entrySet()) {
             out.add(e.getKey() + "=" + e.getValue());
         }
         return out;
+    }
+
+    public static boolean isLavaFuelEnabled() {
+        return orDefault(LAVA_FUEL_ENABLED);
     }
 
     public static double getLiquidVectorThrusterBaseThrustOrDefault() {

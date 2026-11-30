@@ -56,7 +56,14 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
                 merged.remove(removedFluid);
             }
         }
+        if (isLavaDisabled()) {
+            merged.remove(Fluids.LAVA);
+        }
         return merged;
+    }
+
+    private static boolean isLavaDisabled() {
+        return ServerLifecycleHooks.getCurrentServer() != null && !PropulsionConfig.isLavaFuelEnabled();
     }
 
     public static Set<ResourceLocation> getRemovedFuelIds() {
@@ -75,6 +82,9 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
     public static FluidThrusterProperties getProperties(Fluid fluid) {
         if (fluid == null || fluid == Fluids.EMPTY) return null;
         fluid = FluidHelper.convertToStill(fluid);
+        if (fluid == Fluids.LAVA && isLavaDisabled()) {
+            return null;
+        }
         ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(fluid);
         if (fluidId != null && removedFuelIds.contains(fluidId)) {
             return null;
