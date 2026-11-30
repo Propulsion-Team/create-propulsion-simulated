@@ -12,10 +12,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
-import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
+import dev.propulsionteam.propulsionsimulated.utility.SafeFluidConversion;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -60,7 +60,7 @@ public class CoralGeneratorFuelManager extends SimpleJsonResourceReloadListener 
         if (fluid == null || fluid == Fluids.EMPTY) {
             return null;
         }
-        fluid = FluidHelper.convertToStill(fluid);
+        fluid = SafeFluidConversion.toStill(fluid);
         return fuelPropertiesMap.get(fluid);
     }
 
@@ -78,7 +78,7 @@ public class CoralGeneratorFuelManager extends SimpleJsonResourceReloadListener 
                         return;
                     }
 
-                    Fluid fluid = FluidHelper.convertToStill(definition.getFluid());
+                    Fluid fluid = SafeFluidConversion.toStill(definition.getFluid());
                     if (fluid == Fluids.EMPTY) {
                         return;
                     }
@@ -128,7 +128,7 @@ public class CoralGeneratorFuelManager extends SimpleJsonResourceReloadListener 
             }
 
             Fluid fluid = BuiltInRegistries.FLUID.get(fluidLocation);
-            fluid = FluidHelper.convertToStill(fluid);
+            fluid = SafeFluidConversion.toStill(fluid);
             if (fluid == Fluids.EMPTY) {
                 LOGGER.warn("[{}] Ignoring coral config entry for unknown fluid '{}'.", CreatePropulsion.ID, rawEntry);
                 continue;

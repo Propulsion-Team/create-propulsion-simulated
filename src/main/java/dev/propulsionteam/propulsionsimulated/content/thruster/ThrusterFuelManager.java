@@ -14,8 +14,8 @@ import javax.annotation.Nullable;
 
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
+import dev.propulsionteam.propulsionsimulated.utility.SafeFluidConversion;
 import dev.propulsionteam.propulsionsimulated.network.PropulsionPackets;
-import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -81,7 +81,7 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
     @Nullable
     public static FluidThrusterProperties getProperties(Fluid fluid) {
         if (fluid == null || fluid == Fluids.EMPTY) return null;
-        fluid = FluidHelper.convertToStill(fluid);
+        fluid = SafeFluidConversion.toStill(fluid);
         if (fluid == Fluids.LAVA && isLavaDisabled()) {
             return null;
         }
@@ -108,7 +108,7 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
         }
 
         // Normalize flowing variants (e.g. flowing_lava) to their source fluid ids.
-        fluid = FluidHelper.convertToStill(fluid);
+        fluid = SafeFluidConversion.toStill(fluid);
 
         ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(fluid);
         if (fluidId == null) {
@@ -501,7 +501,7 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
     }
 
     private static boolean registerScriptedFuelInternal(ResourceLocation fluidId, float thrustMultiplier, float consumptionMultiplier, String particleName, List<String> overrideTextureIds, Integer overrideColor, boolean useFluidColor) {
-        Fluid fluid = FluidHelper.convertToStill(BuiltInRegistries.FLUID.get(fluidId));
+        Fluid fluid = SafeFluidConversion.toStill(BuiltInRegistries.FLUID.get(fluidId));
         if (fluid == null || fluid == Fluids.EMPTY) {
             LOGGER.warn("[{}] KubeJS fuel registration failed: fluid '{}' is not registered.", CreatePropulsion.ID, fluidId);
             return false;
