@@ -28,12 +28,12 @@ import java.util.function.Supplier;
 public class PropulsionCreativeTab {
     public static final ResourceLocation MAIN_SECTION = ResourceLocation.fromNamespaceAndPath(CreatePropulsion.ID, "propulsion_main");
     public static final ResourceLocation TOOLS_SECTION = ResourceLocation.fromNamespaceAndPath(CreatePropulsion.ID, "propulsion_tools");
-    public static final List<ResourceLocation> SECTIONS = List.of(MAIN_SECTION, TOOLS_SECTION);
+    public static final List<ResourceLocation> SECTIONS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(MAIN_SECTION, TOOLS_SECTION));
     public static final Map<ResourceLocation, Integer> SECTION_ROWS = new HashMap<>();
 
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, CreatePropulsion.ID);
-    private static final List<Supplier<Item>> TAB_ITEMS = new ArrayList<>();
+    private static final List<Supplier<Item>> TAB_ITEMS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static final CreativeModeTab TAB = CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.createpropulsion.base"))
@@ -117,6 +117,23 @@ public class PropulsionCreativeTab {
         sectionsInitialized = true;
     }
 
+    private static final List<java.util.function.Predicate<ResourceLocation>> ITEM_FILTERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addItemFilter(java.util.function.Predicate<ResourceLocation> filter) {
+        ITEM_FILTERS.add(filter);
+    }
+
+    public static void addSection(ResourceLocation sectionId) {
+        if (!SECTIONS.contains(sectionId)) {
+            SECTIONS.add(sectionId);
+        }
+    }
+
+    public static void addItem(ResourceLocation sectionId, ResourceLocation itemId, Supplier<Item> itemSupplier) {
+        TAB_ITEMS.add(itemSupplier);
+        SimulatedRegistrate.ITEM_TO_SECTION.put(itemId, sectionId);
+    }
+
     private static void registerSectionItem(ResourceLocation sectionId, String itemPath, Supplier<Item> itemSupplier) {
         TAB_ITEMS.add(itemSupplier);
         SimulatedRegistrate.ITEM_TO_SECTION.put(ResourceLocation.fromNamespaceAndPath(CreatePropulsion.ID, itemPath), sectionId);
@@ -128,7 +145,7 @@ public class PropulsionCreativeTab {
         for (Supplier<Item> itemSupplier : TAB_ITEMS) {
             Item item = itemSupplier.get();
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
-            if (!PropulsionConfig.isItemEnabled(itemId)) {
+            if (!PropulsionConfig.isItemEnabled(itemId) || ITEM_FILTERS.stream().anyMatch(f -> !f.test(itemId))) {
                 continue;
             }
             ResourceLocation sectionId = SimulatedRegistrate.ITEM_TO_SECTION.get(itemId);

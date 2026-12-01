@@ -155,6 +155,7 @@ dependencies {
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_version}"
     //JEI, create addition, Create: Connected, Jade
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:19.25.0.322"
+    runtimeOnly "maven.modrinth:spark:1.10.124-neoforge"
     runtimeOnly files("libs/createaddition-1.5.10.jar")
     runtimeOnly files("libs/create_connected-1.3.2-mc${minecraft_version}.jar")
     runtimeOnly files("libs/Jade-${minecraft_version}-NeoForge-15.10.5.jar")

@@ -96,6 +96,39 @@ public final class LidarRaycast {
 
     public record EntityInfo(UUID id, String kind, String type, Vec3 position, @Nullable String name) {}
 
+    public static final class Probe {
+        private final Scene scene;
+
+        private Probe(Scene scene) {
+            this.scene = scene;
+        }
+
+        public boolean isClear(Vector3dc origin, Vector3dc worldDirection, double range) {
+            return scene.clearFrom(origin, worldDirection, range);
+        }
+
+        public CompletableFuture<Integer> countClear(double[] origins, Vector3dc worldDirection, double range) {
+            int count = origins.length / 3;
+            Vector3d direction = new Vector3d(worldDirection).normalize();
+            List<CompletableFuture<Integer>> parts = new ArrayList<>();
+            for (int from = 0; from < count; from += RAYS_PER_TASK) {
+                int first = from, last = Math.min(count, from + RAYS_PER_TASK);
+                parts.add(CompletableFuture.supplyAsync(() -> scene.countClear(origins, first, last, direction, range), POOL));
+            }
+            return CompletableFuture.allOf(parts.toArray(CompletableFuture[]::new))
+                .thenApply(done -> parts.stream().mapToInt(CompletableFuture::join).sum());
+        }
+
+        public void trace(@Nullable LidarDebug.Trace trace) {
+            scene.trace = trace;
+        }
+    }
+
+    public static Probe probe(Level level, BlockPos anchor, double reach) {
+        Options options = new Options(reach, null, false, false, false, false, false, true, true, null, null, true, true);
+        return new Probe(new Scene(level, anchor, Direction.UP, options, null, false));
+    }
+
     public static Vector3d normal(Direction facing) {
         return new Vector3d(facing.getStepX(), facing.getStepY(), facing.getStepZ());
     }
@@ -208,7 +241,7 @@ public final class LidarRaycast {
         final int minY;
         final int maxY;
         @Nullable
-        final LidarDebug.Trace trace;
+        LidarDebug.Trace trace;
 
         Scene(Level level, BlockPos pos, Direction facing, Options options, @Nullable LidarDebug.Trace trace, boolean collectEntities) {
             this.self = pos;
@@ -268,6 +301,32 @@ public final class LidarRaycast {
                 }
             }
             return added;
+        }
+
+        int countClear(double[] origins, int first, int last, Vector3d worldDirection, double range) {
+            int clear = 0;
+            Vector3d local = new Vector3d();
+            for (int i = first; i < last; i++) {
+                local.set(origins[i * 3], origins[i * 3 + 1], origins[i * 3 + 2]);
+                Vector3d world = ownPose != null ? ownPose.transformPosition(local, new Vector3d()) : new Vector3d(local);
+                double reach = range;
+                if (worldDirection.y > 1.0e-9) {
+                    double room = (maxY - world.y) / worldDirection.y;
+                    if (room <= 0) {
+                        clear++;
+                        continue;
+                    }
+                    reach = Math.min(range, room);
+                }
+                if (blocksFrom(world, worldDirection, reach) == null) clear++;
+            }
+            return clear;
+        }
+
+        boolean clearFrom(Vector3dc origin, Vector3dc worldDirection, double range) {
+            Vector3d world = ownPose != null ? ownPose.transformPosition(origin, new Vector3d()) : new Vector3d(origin);
+            start.set(world);
+            return blocks(new Vector3d(worldDirection).normalize(), range) == null;
         }
 
         Vector3d center() {
@@ -346,13 +405,18 @@ public final class LidarRaycast {
 
         @Nullable
         Hit blocks(Vector3d direction, double range) {
-            Hit best = walk(null, start, direction, 1.0, 0.0, range);
+            return blocksFrom(start, direction, range);
+        }
+
+        @Nullable
+        Hit blocksFrom(Vector3d from, Vector3d direction, double range) {
+            Hit best = walk(null, from, direction, 1.0, 0.0, range);
             for (Ship ship : ships) {
                 double limit = best != null ? best.distance() : range;
-                double[] span = slab(ship.box(), start, direction, limit);
+                double[] span = slab(ship.box(), from, direction, limit);
                 if (span == null) continue;
                 Pose3dc pose = ship.pose();
-                Vector3d entry = new Vector3d(direction).mul(span[0]).add(start);
+                Vector3d entry = new Vector3d(direction).mul(span[0]).add(from);
                 Vector3d origin = pose.transformPositionInverse(entry, new Vector3d());
                 Vector3d localDirection = pose.transformNormalInverse(direction, new Vector3d());
                 double scale = localDirection.length();
@@ -363,8 +427,8 @@ public final class LidarRaycast {
             }
             if (trace != null) {
                 double length = best != null ? best.distance() : range;
-                trace.add(startVec(), start.x + direction.x * length, start.y + direction.y * length,
-                    start.z + direction.z * length, best == null ? LidarDebug.MISS : best.subLevel() != null ? LidarDebug.SHIP : LidarDebug.BLOCK);
+                trace.add(new Vec3(from.x, from.y, from.z), from.x + direction.x * length, from.y + direction.y * length,
+                    from.z + direction.z * length, best == null ? LidarDebug.MISS : best.subLevel() != null ? LidarDebug.SHIP : LidarDebug.BLOCK);
             }
             return best;
         }

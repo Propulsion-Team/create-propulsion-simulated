@@ -47,6 +47,11 @@ public class PropulsionPackets {
             LidarDebugPacket.STREAM_CODEC,
             LidarDebugPacket::handle
         );
+        registrar.playToClient(
+            SunDebugPacket.TYPE,
+            SunDebugPacket.STREAM_CODEC,
+            SunDebugPacket::handle
+        );
     }
 
     public static <MSG> void sendToPlayer(MSG message, ServerPlayer player) {

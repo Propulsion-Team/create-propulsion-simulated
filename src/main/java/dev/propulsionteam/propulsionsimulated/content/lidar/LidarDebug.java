@@ -1,6 +1,7 @@
 package dev.propulsionteam.propulsionsimulated.content.lidar;
 
 import dev.propulsionteam.propulsionsimulated.network.LidarDebugPacket;
+import dev.propulsionteam.propulsionsimulated.network.SunDebugPacket;
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import net.minecraft.core.BlockPos;
@@ -54,14 +55,32 @@ public final class LidarDebug {
         }
     }
 
+    public static void sendRays(Level level, BlockPos holder, @Nullable Trace trace) {
+        if (trace == null || trace.origin == null || !(level instanceof ServerLevel server)) return;
+        if (!server.getServer().isSameThread()) {
+            server.getServer().execute(() -> sendRays(level, holder, trace));
+            return;
+        }
+        SunDebugPacket packet = null;
+        for (ServerPlayer player : server.players()) {
+            if (!VIEWERS.contains(player.getUUID()) || !player.hasPermissions(2) || player.position().distanceToSqr(trace.origin) > VIEW_DISTANCE * VIEW_DISTANCE) continue;
+            if (packet == null) packet = new SunDebugPacket(holder.asLong(), trace.starts.toFloatArray(), trace.ends.toFloatArray(), trace.kinds.toByteArray());
+            PacketDistributor.sendToPlayer(player, packet);
+        }
+    }
+
     public static final class Trace {
         @Nullable
         Vec3 origin;
+        final FloatArrayList starts = new FloatArrayList();
         final FloatArrayList ends = new FloatArrayList();
         final ByteArrayList kinds = new ByteArrayList();
 
         synchronized void add(Vec3 start, double x, double y, double z, byte kind) {
             origin = start;
+            starts.add((float) start.x);
+            starts.add((float) start.y);
+            starts.add((float) start.z);
             ends.add((float) x);
             ends.add((float) y);
             ends.add((float) z);
