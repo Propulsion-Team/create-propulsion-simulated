@@ -12,7 +12,6 @@ import dev.propulsionteam.propulsionsimulated.particles.ion.IonParticleData;
 import dev.propulsionteam.propulsionsimulated.particles.plasma.PlasmaParticleData;
 import dev.propulsionteam.propulsionsimulated.particles.plume.PlumeParticleData;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionBlockEntities;
-import dev.propulsionteam.propulsionsimulated.utility.GoggleUtils;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -198,21 +197,26 @@ public class CreativeVectorThrusterBlockEntity extends VectorThrusterBlockEntity
     }
 
     @Override
-    protected void addThrusterDetails(List<Component> tooltip, boolean isPlayerSneaking) {
-        float obstructionEfficiency = 100;
-        ChatFormatting tooltipColor = ChatFormatting.GREEN;
-        int scanLength = PropulsionConfig.OBSTRUCTION_SCAN_LENGTH.get();
-        if (emptyBlocks < scanLength) {
-            obstructionEfficiency = calculateObstructionEffect() * 100;
-            tooltipColor = GoggleUtils.efficiencyColor(obstructionEfficiency);
-            CreateLang.builder().add(Component.translatable("createpropulsion.gui.goggles.thruster.obstructed")).space()
-                    .add(CreateLang.text(GoggleUtils.makeObstructionBar(emptyBlocks, scanLength))).style(tooltipColor).forGoggles(tooltip);
-        }
+    protected float calculateObstructionEffect() {
+        return 1.0f;
+    }
 
+    @Override
+    public int getEmptyBlocks() {
+        return PropulsionConfig.OBSTRUCTION_SCAN_LENGTH.get();
+    }
+
+    @Override
+    public int getUnobstructedBlocks() {
+        return getEmptyBlocks();
+    }
+
+    @Override
+    protected void addThrusterDetails(List<Component> tooltip, boolean isPlayerSneaking) {
         CreateLang.builder()
                 .add(Component.translatable("createpropulsion.gui.goggles.thruster.efficiency")).text(": ")
-                .add(CreateLang.number(obstructionEfficiency)).add(CreateLang.text("%"))
-                .style(tooltipColor).forGoggles(tooltip);
+                .add(CreateLang.number(calculateObstructionEffect() * 100)).add(CreateLang.text("%"))
+                .style(ChatFormatting.GREEN).forGoggles(tooltip);
 
         CreateLang.builder()
                 .add(Component.translatable("createpropulsion.gui.goggles.thruster.thrust_output"))
@@ -262,6 +266,7 @@ public class CreativeVectorThrusterBlockEntity extends VectorThrusterBlockEntity
     @Override
     protected void read(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
+        emptyBlocks = getEmptyBlocks();
         if (compound.contains("plumeType")) {
             int idx = compound.getInt("plumeType");
             plumeType = CreativeThrusterBlockEntity.PlumeType.values()[Mth.clamp(idx, 0, CreativeThrusterBlockEntity.PlumeType.values().length - 1)];

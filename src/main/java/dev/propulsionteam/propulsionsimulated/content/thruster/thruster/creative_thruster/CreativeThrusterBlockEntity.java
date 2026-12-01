@@ -460,6 +460,21 @@ public class CreativeThrusterBlockEntity extends AbstractThrusterBlockEntity {
         this.emptyBlocks = PropulsionConfig.OBSTRUCTION_SCAN_LENGTH.get();
     }
 
+    @Override
+    protected float calculateObstructionEffect() {
+        return 1.0f;
+    }
+
+    @Override
+    public int getEmptyBlocks() {
+        return PropulsionConfig.OBSTRUCTION_SCAN_LENGTH.get();
+    }
+
+    @Override
+    public int getUnobstructedBlocks() {
+        return getEmptyBlocks();
+    }
+
     // Particles
 
     public void cyclePlumeType() {
@@ -665,7 +680,8 @@ public class CreativeThrusterBlockEntity extends AbstractThrusterBlockEntity {
     protected void read(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries,
             boolean clientPacket) {
         super.read(compound, registries, clientPacket);
-        width = Math.max(1, compound.getInt("Width"));
+        emptyBlocks = getEmptyBlocks();
+        width =Math.max(1, compound.getInt("Width"));
         if (!clientPacket && compound.contains("SchematicWidth")) {
             schematicWidth = compound.getInt("SchematicWidth");
         }
