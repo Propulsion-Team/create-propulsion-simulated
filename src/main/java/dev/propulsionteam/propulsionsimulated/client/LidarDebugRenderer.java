@@ -30,8 +30,23 @@ public final class LidarDebugRenderer {
         {1.0f, 0.9f, 0.2f},
     };
     private static final Map<Long, Scan> SCANS = new ConcurrentHashMap<>();
+    private static final int RAY_LIFETIME_TICKS = 24;
+    private static final java.util.Queue<Rays> RAYS = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     private LidarDebugRenderer() {}
+
+    private static final class Rays {
+        final float[] starts;
+        final float[] ends;
+        final byte[] kinds;
+        int ticks = RAY_LIFETIME_TICKS;
+
+        Rays(float[] starts, float[] ends, byte[] kinds) {
+            this.starts = starts;
+            this.ends = ends;
+            this.kinds = kinds;
+        }
+    }
 
     private static final class Scan {
         final Vec3 origin;
@@ -50,17 +65,23 @@ public final class LidarDebugRenderer {
         if (PropulsionDebug.isDebug(MainDebugRoute.LIDAR)) SCANS.put(lidar, new Scan(origin, ends, kinds));
     }
 
+    public static void showRays(float[] starts, float[] ends, byte[] kinds) {
+        if (PropulsionDebug.isDebug(MainDebugRoute.LIDAR)) RAYS.add(new Rays(starts, ends, kinds));
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        if (SCANS.isEmpty() || Minecraft.getInstance().isPaused()) return;
+        if ((SCANS.isEmpty() && RAYS.isEmpty()) || Minecraft.getInstance().isPaused()) return;
         SCANS.values().removeIf(scan -> --scan.ticks <= 0);
+        RAYS.removeIf(rays -> --rays.ticks <= 0);
     }
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || SCANS.isEmpty()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || (SCANS.isEmpty() && RAYS.isEmpty())) return;
         if (!PropulsionDebug.isDebug(MainDebugRoute.LIDAR)) {
             SCANS.clear();
+            RAYS.clear();
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -80,6 +101,18 @@ public final class LidarDebugRenderer {
                 float x = scan.ends[i * 3], y = scan.ends[i * 3 + 1], z = scan.ends[i * 3 + 2];
                 line(lines, matrix, ox, oy, oz, x, y, z, c);
                 if (scan.kinds[i] == LidarDebug.MISS) continue;
+                line(lines, matrix, x - MARKER, y, z, x + MARKER, y, z, c);
+                line(lines, matrix, x, y - MARKER, z, x, y + MARKER, z, c);
+                line(lines, matrix, x, y, z - MARKER, x, y, z + MARKER, c);
+            }
+        }
+        for (Rays rays : RAYS) {
+            for (int i = 0; i < rays.kinds.length; i++) {
+                float[] c = COLORS[rays.kinds[i]];
+                float sx = rays.starts[i * 3], sy = rays.starts[i * 3 + 1], sz = rays.starts[i * 3 + 2];
+                float x = rays.ends[i * 3], y = rays.ends[i * 3 + 1], z = rays.ends[i * 3 + 2];
+                line(lines, matrix, sx, sy, sz, x, y, z, c);
+                if (rays.kinds[i] == LidarDebug.MISS) continue;
                 line(lines, matrix, x - MARKER, y, z, x + MARKER, y, z, c);
                 line(lines, matrix, x, y - MARKER, z, x, y + MARKER, z, c);
                 line(lines, matrix, x, y, z - MARKER, x, y, z + MARKER, c);
