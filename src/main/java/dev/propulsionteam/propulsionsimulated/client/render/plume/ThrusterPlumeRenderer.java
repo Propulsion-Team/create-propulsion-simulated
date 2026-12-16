@@ -2,6 +2,7 @@ package dev.propulsionteam.propulsionsimulated.client.render.plume;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
+import dev.propulsionteam.propulsionsimulated.client.render.IrisRendering;
 import dev.propulsionteam.propulsionsimulated.content.thruster.AbstractThrusterBlockEntity;
 import dev.propulsionteam.propulsionsimulated.content.thruster.ThrusterPlumeResolver;
 import dev.propulsionteam.propulsionsimulated.content.thruster.ThrusterPlumeSpec;
@@ -12,7 +13,7 @@ public final class ThrusterPlumeRenderer {
     private ThrusterPlumeRenderer() {}
 
     public static void render(AbstractThrusterBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer) {
-        if (!PropulsionConfig.useShaderPlumes()) return;
+        if (!PropulsionConfig.useShaderPlumes() || IrisRendering.isShadowPass()) return;
         ThrusterPlumeSpec spec = ThrusterPlumeResolver.resolve(be);
         ThrusterVisualEffects.render(be, partialTicks, ms, buffer, preset(spec.style()), spec.power());
     }

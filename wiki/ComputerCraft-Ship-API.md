@@ -1,10 +1,11 @@
 # ComputerCraft ship APIs
 
-With **CC: Tweaked** installed, Create Propulsion adds three global APIs and two Lua modules to every computer. You don't need any extra block, modem or addon.
+With **CC: Tweaked** installed, Create Propulsion adds four global APIs and two Lua modules to every computer. You don't need any extra block, modem or addon.
 
 | Name | Kind | What it does |
 |------|------|--------------|
 | [`ship`](#ship) | global API | Position, motion, orientation and mass of the ship the computer is on |
+| [`aerodynamics`](#aerodynamics) | global API | Air conditions, hull forces and torque |
 | [`thrusters`](#thrusters) | global API | Every Propulsion thruster on that ship: read, set, aim and allocate thrust |
 | [`links`](#links) | global API | Send and receive Create redstone link signals. Works anywhere, not only on ships |
 | [`propulsion.quaternion`](#propulsionquaternion) | `require` module | Rotation math |
@@ -30,7 +31,7 @@ The APIs work for any computer or turtle placed on an assembled ship (a Sable su
 
 ### Tick cost
 
-`ship` and `thrusters` functions read live physics, so each call runs on the server thread and **waits for the next game tick**. A control loop should do one `ship.getState()` and one `thrusters.setAll(...)` or `thrusters.allocate(...)` per iteration, instead of many small calls.
+`ship`, `aerodynamics` and `thrusters` functions read live physics, so each call runs on the server thread and **waits for the next game tick**. Use `ship.getState()` and `aerodynamics.getState()` for grouped readings and `thrusters.setAll(...)` or `thrusters.allocate(...)` for grouped commands.
 
 `propulsion.quaternion` and `propulsion.matrix` are plain Lua and cost no ticks.
 
@@ -80,6 +81,42 @@ local q = quaternion.new(s.orientation)
 local localVelocity = q:rotateInverse(s.velocity)    -- world -> ship axes
 local right, up, forward = q:axes()                  -- ship axes in world space
 local localPos = q:rotateInverse(vector.new(p.x, p.y, p.z) - s.position) -- world point -> ship-local
+```
+
+---
+
+## `aerodynamics`
+
+`aerodynamics.getState([frame])` returns all fields below in one call. Force and torque default to `"world"`; pass `"local"` for ship axes. Only `isEnabled()` works off a ship.
+
+| Function | State field | Meaning |
+|----------|-------------|---------|
+| `aerodynamics.isEnabled()` | `enabled` | The [aerodynamics toggle](Aerodynamics.md) is on. |
+| `aerodynamics.isReady()` | `ready` | Propulsion has a cached hull. The first build starts when the ship moves in air. |
+| `aerodynamics.getPanelCount()` | `panels` | Number of cached hull panels. |
+| `aerodynamics.getAirPressure()` | `airPressure` | Sable pressure at the center of mass, relative to standard atmosphere. |
+| `aerodynamics.getAirSpeed()` | `airSpeed` | Center-of-mass speed relative to air, in blocks/s. |
+| `aerodynamics.getMach()` | `mach` | Airspeed divided by local speed of sound. `nil` in vacuum. |
+| `aerodynamics.getSpeedOfSound()` | `speedOfSound` | Configured sound speed in m/s. `nil` in vacuum. |
+| `aerodynamics.getFlightRegime()` | `flightRegime` | `subsonic`, `transonic`, `supersonic`, `hypersonic` or `vacuum`. |
+| `aerodynamics.getAirDensity()` | `airDensity` | Estimated air density in kg/m³. |
+| `aerodynamics.getDynamicPressure()` | `dynamicPressure` | Dynamic pressure in Pa. |
+| `aerodynamics.getWaveDrag()` | `waveDrag` | Magnitude in pN after stability limiting. Already included in `force`. |
+| `aerodynamics.getForce([frame])` | `force` | Net hull force vector in pN from the last physics substep. |
+| `aerodynamics.getTorque([frame])` | `torque` | Hull torque vector about the center of mass, in pN·blocks. |
+| `aerodynamics.getState([frame])` only | `hullEnabled` | Propulsion is responsible for hull drag. False when disabled or another supported solver takes over. |
+
+Air readings remain available when the solver is off. Loads are zero when Propulsion applies no hull drag. They exclude wing forces, engine thrust, Sable damping and other mods' forces.
+
+```lua
+local a = aerodynamics.getState("local")
+print(("Airspeed %.1f, pressure %.2f"):format(a.airSpeed, a.airPressure))
+if a.mach then
+  print(("Mach %.2f (%s), wave drag %.2f pN"):format(a.mach, a.flightRegime, a.waveDrag))
+end
+if a.ready then
+  print(("Hull force Z: %.3f pN"):format(a.force.z))
+end
 ```
 
 ---

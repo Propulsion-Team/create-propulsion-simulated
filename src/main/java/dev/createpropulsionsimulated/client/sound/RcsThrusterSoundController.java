@@ -99,6 +99,7 @@ public final class RcsThrusterSoundController {
             double distance = player == null ? Double.POSITIVE_INFINITY : Math.sqrt(player.distanceToSqr(center));
             volume = PropulsionConfig.RCS_SOUND_VOLUME.get().floatValue()
                     * (float) Math.max(0, 1 - distance / PropulsionConfig.RCS_SOUND_RANGE.get())
+                    * ThrusterLoopSoundController.boomGain(be.getLevel().getGameTime())
                     * SoundMufflerBehaviour.getVolumeMultiplier(be);
         }
     }

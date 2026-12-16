@@ -4,7 +4,8 @@ import dev.propulsionteam.propulsionsimulated.debug.IDebugRoute;
 
 public enum MainDebugRoute implements IDebugRoute {
     THRUSTER,
-    LIDAR;
+    LIDAR,
+    AERODYNAMICS;
 
     private final IDebugRoute[] children;
     MainDebugRoute(IDebugRoute... children) { this.children = children; }

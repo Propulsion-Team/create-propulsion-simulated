@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
 import dev.propulsionteam.propulsionsimulated.compat.PropulsionCompatibility;
 import dev.propulsionteam.propulsionsimulated.compat.computercraft.ComputerBehaviour;
+import dev.propulsionteam.propulsionsimulated.content.aerodynamics.AtmosphericEnvironment;
 import dev.propulsionteam.propulsionsimulated.content.thruster.vector_thruster.VectorRedstoneLinkBehaviour;
 import dev.propulsionteam.propulsionsimulated.particles.plume.PlumeParticleData;
 import dev.propulsionteam.propulsionsimulated.particles.ParticleScale;
@@ -23,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.mixinterface.clip_overwrite.ClipContextExtension;
-import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
@@ -519,15 +519,14 @@ public abstract class AbstractThrusterBlockEntity extends SmartBlockEntity
      * The effect is configurable and never hard-cuts thrust to zero.
      */
     protected double calculateAtmosphericFactor() {
-        if (!PropulsionConfig.USE_ATMOSPHERIC_PRESSURE.get()) return 1.0;
+        if (!PropulsionConfig.AERODYNAMICS.get()) return 1.0;
         Level lvl = getLevel();
         if (lvl == null) return 1.0;
 
         Vec3 worldPos = Sable.HELPER.projectOutOfSubLevel(lvl, Vec3.atCenterOf(worldPosition));
-        double airPressure = DimensionPhysicsData.getAirPressure(
+        double airPressure = AtmosphericEnvironment.pressureAt(
                 lvl, new Vector3d(worldPos.x, worldPos.y, worldPos.z));
-        return AtmosphericThrustMath.calculateFactor(
-                isIon(), airPressure, PropulsionConfig.ATMOSPHERIC_PRESSURE_AMOUNT.get());
+        return AtmosphericThrustMath.calculateFactor(isIon(), airPressure);
     }
 
     public float getThrottle() {

@@ -2,7 +2,7 @@ package dev.propulsionteam.propulsionsimulated.compat.computercraft;
 
 import dan200.computercraft.api.lua.IComputerSystem;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
+import dev.propulsionteam.propulsionsimulated.content.aerodynamics.AtmosphericEnvironment;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
@@ -111,7 +111,7 @@ final class ShipContext {
     }
 
     Vector3d airVelocityWorld() {
-        return SubLevelHelper.getVelocityRelativeToAir(subLevel.getLevel(), centerOfMassPlot, new Vector3d());
+        return AtmosphericEnvironment.relativeVelocity(subLevel.getLevel(), centerOfMassPlot, new Vector3d());
     }
 
     Vector3d gravityWorld() {

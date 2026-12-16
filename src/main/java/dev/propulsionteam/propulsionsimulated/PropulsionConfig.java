@@ -21,21 +21,34 @@ public class PropulsionConfig {
 
     public enum PlumeRenderMode {
         PARTICLE,
-        SHADER,
-        SHADER_2
+        SHADER;
+
+        public static boolean isLegacyShader(Object value) {
+            return value instanceof String mode && "SHADER_2".equalsIgnoreCase(mode);
+        }
+
+        private static boolean isValid(Object value) {
+            return value instanceof PlumeRenderMode || isLegacyShader(value)
+                    || value instanceof String mode && (PARTICLE.name().equalsIgnoreCase(mode) || SHADER.name().equalsIgnoreCase(mode));
+        }
     }
+
+    public static final ModConfigSpec.BooleanValue AERODYNAMICS;
+    public static final ModConfigSpec.BooleanValue MACH_DEPENDENT_DRAG;
+    public static final ModConfigSpec.BooleanValue WAVE_DRAG;
+    public static final ModConfigSpec.DoubleValue SPEED_OF_SOUND;
+    public static final ModConfigSpec.BooleanValue SONIC_BOOM;
+    public static final ModConfigSpec.BooleanValue SONIC_BOOM_VISUALS;
+    public static final ModConfigSpec.BooleanValue PERSISTENT_SHOCK_CONE;
+    public static final ModConfigSpec.DoubleValue SONIC_BOOM_VOLUME;
 
     // ── Common: thrusters ───────────────────────────────────────────────────
     public static final ModConfigSpec.DoubleValue THRUST_UNITS_PER_PN;
-    public static final ModConfigSpec.DoubleValue MAX_PROPULSION_SPEED;
-    public static final ModConfigSpec.DoubleValue PROPULSION_DRAG;
     public static final ModConfigSpec.DoubleValue VECTOR_CORE_OUTPUT_PN;
     public static final ModConfigSpec.DoubleValue NOZZLE_OFFSET_FROM_CENTER;
     public static final ModConfigSpec.IntValue OBSTRUCTION_SCAN_LENGTH;
     public static final ModConfigSpec.BooleanValue OBSTRUCTION_IGNORE_OTHER_SUBLEVELS;
     public static final ModConfigSpec.BooleanValue DAMAGE_ENTITIES;
-    public static final ModConfigSpec.BooleanValue USE_ATMOSPHERIC_PRESSURE;
-    public static final ModConfigSpec.DoubleValue ATMOSPHERIC_PRESSURE_AMOUNT;
 
     public static final ModConfigSpec.DoubleValue BASE_THRUST;
     public static final ModConfigSpec.IntValue FUEL_TANK_CAPACITY_MB;
@@ -132,9 +145,18 @@ public class PropulsionConfig {
 
     public static final ModConfigSpec.BooleanValue DEBUG_THRUSTER;
     public static final ModConfigSpec.BooleanValue DEBUG_LIDAR;
+    public static final ModConfigSpec.BooleanValue DEBUG_AERODYNAMICS;
 
     static {
         //#region Common (server)
+        COMMON_BUILDER.push("aerodynamics");
+        AERODYNAMICS = COMMON_BUILDER.define("enabled", false);
+        MACH_DEPENDENT_DRAG = COMMON_BUILDER.define("machDependentDrag", true);
+        WAVE_DRAG = COMMON_BUILDER.define("waveDrag", true);
+        SPEED_OF_SOUND = COMMON_BUILDER.defineInRange("speedOfSound", 343.0, 1.0, 100000.0);
+        SONIC_BOOM = COMMON_BUILDER.define("sonicBoom", true);
+        COMMON_BUILDER.pop();
+
         COMMON_BUILDER.comment("Settings shared by all thrusters. All thrust values are in pN, the unit shown on goggles tooltips.")
                 .push("thrusterGeneral");
         THRUST_UNITS_PER_PN = COMMON_BUILDER.comment("How many internal physics thrust units equal 1 pN of displayed thrust.")
@@ -149,12 +171,6 @@ public class PropulsionConfig {
                 .define("obstructionIgnoreOtherSubLevels", true);
         DAMAGE_ENTITIES = COMMON_BUILDER.comment("If true, entities inside an active thruster plume are damaged.")
                 .define("damageEntities", true);
-        USE_ATMOSPHERIC_PRESSURE = COMMON_BUILDER.comment("If true, atmospheric pressure affects thruster output at altitude.")
-                .define("useAtmosphericPressure", false);
-        ATMOSPHERIC_PRESSURE_AMOUNT = COMMON_BUILDER.comment("Strength of atmospheric pressure influence. 1.0 = full effect, 0.0 = no effect.")
-                .defineInRange("atmosphericPressureAmount", 1.0d, 0.0d, 2.0d);
-        MAX_PROPULSION_SPEED = COMMON_BUILDER.defineInRange("maxPropulsionSpeed", 0.0d, 0.0d, 100000.0d);
-        PROPULSION_DRAG = COMMON_BUILDER.defineInRange("propulsionDrag", 0.0d, 0.0d, 10000000.0d);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.comment("Standard fuel thruster.").push("thruster");
@@ -379,10 +395,16 @@ public class PropulsionConfig {
         //#endregion
 
         //#region Client
+        CLIENT_BUILDER.push("sonicBoom");
+        SONIC_BOOM_VISUALS = CLIENT_BUILDER.define("visualEffects", true);
+        PERSISTENT_SHOCK_CONE = CLIENT_BUILDER.define("persistentShockCone", true);
+        SONIC_BOOM_VOLUME = CLIENT_BUILDER.defineInRange("volume", 1.0, 0.0, 2.0);
+        CLIENT_BUILDER.pop();
+
         CLIENT_BUILDER.comment("Thruster plume rendering.").push("thrusterPlumes");
-        PLUME_RENDER_MODE = CLIENT_BUILDER.comment("How every thruster plume is rendered. Particle uses normal particle effects; Shader uses the procedural plume shader; Shader 2.0 uses the blocky voxel plume with a dynamic light.")
-                .defineEnum("renderMode", PlumeRenderMode.PARTICLE);
-        PLUME_VEIL_LIGHT = CLIENT_BUILDER.comment("Shader 2.0 only: thrusters cast a dynamic Veil light.")
+        PLUME_RENDER_MODE = CLIENT_BUILDER.comment("Particle uses particle effects; Shader uses the voxel plume with optional dynamic lighting.")
+                .defineEnum("renderMode", PlumeRenderMode.PARTICLE, PlumeRenderMode::isValid);
+        PLUME_VEIL_LIGHT = CLIENT_BUILDER.comment("Shader only: thrusters illuminate nearby surfaces.")
                 .define("veilLight", true);
         DISABLE_PARTICLE_PHYSICS = CLIENT_BUILDER.comment("Particle mode only: disable plume particle collisions.")
                 .define("disableParticlePhysics", false);
@@ -444,6 +466,7 @@ public class PropulsionConfig {
                 .define("thruster", false);
         DEBUG_LIDAR = CLIENT_BUILDER.comment("Render lidar rays. Red: block, magenta: ship, yellow: entity, cyan: nothing hit.")
                 .define("lidar", false);
+        DEBUG_AERODYNAMICS = CLIENT_BUILDER.define("aerodynamics", false);
         CLIENT_BUILDER.pop();
 
         CLIENT_SPEC = CLIENT_BUILDER.build();
@@ -764,15 +787,7 @@ public class PropulsionConfig {
 
     public static boolean useVeilLight() {
         try {
-            return useShader2Plumes() && PLUME_VEIL_LIGHT.get();
-        } catch (IllegalStateException ignored) {
-            return false;
-        }
-    }
-
-    public static boolean useShader2Plumes() {
-        try {
-            return PLUME_RENDER_MODE.get() == PlumeRenderMode.SHADER_2;
+            return useShaderPlumes() && PLUME_VEIL_LIGHT.get();
         } catch (IllegalStateException ignored) {
             return false;
         }
@@ -780,7 +795,7 @@ public class PropulsionConfig {
 
     public static boolean useShaderPlumes() {
         try {
-            return PLUME_RENDER_MODE.get() != PlumeRenderMode.PARTICLE;
+            return PLUME_RENDER_MODE.get() == PlumeRenderMode.SHADER;
         } catch (IllegalStateException ignored) {
             // Client configs are not loaded on dedicated servers. Particle plumes are the
             // safe fallback because server-side thruster ticking uses this value too.

@@ -1,4 +1,13 @@
 {
+  "sonic_boom": {
+    "subtitle": "createpropulsion.subtitle.sonic_boom",
+    "sounds": [
+      {
+        "name": "createpropulsion:sonic_boom",
+        "preload": true
+      }
+    ]
+  },
   "thruster_startup": {
     "subtitle": "createpropulsion.subtitle.thruster_loop",
     "sounds": [

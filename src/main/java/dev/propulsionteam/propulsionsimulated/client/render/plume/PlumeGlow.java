@@ -2,6 +2,7 @@ package dev.propulsionteam.propulsionsimulated.client.render.plume;
 
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
 import dev.propulsionteam.propulsionsimulated.PropulsionConfig;
+import dev.propulsionteam.propulsionsimulated.client.render.IrisRendering;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.dynamicbuffer.DynamicBufferType;
 import foundry.veil.api.client.render.light.data.PointLightData;
@@ -35,7 +36,13 @@ public final class PlumeGlow {
     }
 
     public static void keep(BlockPos pos, Vec3 at, long gameTime, float time, float power, float r, float g, float b) {
-        if (!ready) return;
+        if (!ready && !IrisRendering.INSTALLED) return;
+        float flicker = 1.0f + 0.12f * (float) Math.sin(time * 1.7f + pos.hashCode()) + 0.05f * (float) Math.sin(time * 4.3f);
+        float radius = RADIUS * (0.4f + 0.6f * power);
+        if (IrisRendering.INSTALLED) {
+            PlumeLightPass.queue(pos, at, radius, power * flicker, r, g, b);
+            return;
+        }
         try {
             Light light = LIGHTS.get(pos);
             if (light == null || !light.handle.isValid()) {
@@ -44,11 +51,10 @@ public final class PlumeGlow {
                 LIGHTS.put(pos.immutable(), light);
             }
             PointLightData data = light.handle.getLightData();
-            float flicker = 1.0f + 0.12f * (float) Math.sin(time * 1.7f + pos.hashCode()) + 0.05f * (float) Math.sin(time * 4.3f);
             data.setColor(r, g, b);
             data.setPosition(at.x, at.y, at.z);
             data.setBrightness(1.5f * power * flicker);
-            data.setRadius(RADIUS * (0.4f + 0.6f * power));
+            data.setRadius(radius);
             light.handle.markDirty();
             light.seen = gameTime;
         } catch (Throwable t) {
@@ -60,7 +66,11 @@ public final class PlumeGlow {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean wanted = mc.level != null && !failed && PropulsionConfig.useVeilLight() && !shaderPackActive();
+        if (IrisRendering.INSTALLED) {
+            if (mc.level == null || !PropulsionConfig.useVeilLight()) PlumeLightPass.release();
+            return;
+        }
+        boolean wanted = mc.level != null && !failed && PropulsionConfig.useVeilLight();
         if (!wanted) {
             if (ready) shutDown();
             return;
@@ -79,16 +89,6 @@ public final class PlumeGlow {
             } catch (Throwable ignored) {
             }
             it.remove();
-        }
-    }
-
-    private static boolean shaderPackActive() {
-        try {
-            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            Object instance = api.getMethod("getInstance").invoke(null);
-            return (Boolean) api.getMethod("isShaderPackInUse").invoke(instance);
-        } catch (ReflectiveOperationException | LinkageError e) {
-            return false;
         }
     }
 

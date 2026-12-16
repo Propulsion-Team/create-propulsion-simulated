@@ -1,11 +1,15 @@
 package dev.propulsionteam.propulsionsimulated.client.render.plume;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
+import dev.propulsionteam.propulsionsimulated.client.render.IrisRendering;
+import dev.propulsionteam.propulsionsimulated.client.render.WorldEffectPass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -18,8 +22,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,56 +65,42 @@ public final class PlumeRenderer {
     public static void renderPending(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             PENDING.clear();
+            PlumeLightPass.clear();
             return;
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
-        if (PENDING.isEmpty()) return;
-        MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
-        int drawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-        int readFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
-        int[] viewport = new int[4];
-        GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
-        PoseStack ms = new PoseStack();
-        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        var sorting = RenderSystem.getVertexSorting();
-        var modelView = RenderSystem.getModelViewStack();
-        modelView.pushMatrix();
-        try {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        if (PENDING.isEmpty() || IrisRendering.isShadowPass()) return;
+        var target = Minecraft.getInstance().getMainRenderTarget();
+        try (var pass = new WorldEffectPass(target)) {
+            ShaderInstance shader = PlumeShaders.plume();
+            if (shader == null) return;
+            PoseStack ms = new PoseStack();
             for (PendingPlume plume : PENDING) {
-                modelView.set(plume.modelView());
-                RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(plume.projection(), sorting);
                 ms.last().pose().set(plume.pose());
-                draw(ms, buffer, plume.params(), plume.time(), plume.direction(), plume.orientation());
-                buffer.endBatch(PlumeRenderType.plume());
+                shader.safeGetUniform("ModelViewMat").set(plume.modelView());
+                shader.safeGetUniform("ProjMat").set(plume.projection());
+                draw(ms, pass, shader, plume.params(), plume.time(), plume.direction(), plume.orientation());
             }
+            PlumeLightPass.draw(pass, target, event);
         } finally {
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(projection, sorting);
-            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
-            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFramebuffer);
-            RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
             PENDING.clear();
+            PlumeLightPass.clear();
         }
     }
 
-    private static void draw(PoseStack ms, MultiBufferSource buffer, PlumeRenderParams params, float time, Vec3 direction, Quaternionf orientation) {
-        ShaderInstance shader = PlumeShaders.plume();
-        if (shader != null) {
-            set(shader, "Time", time);
-            set(shader, "Power", params.power());
-            set(shader, "Voxel", isBoxes(params.shape()) ? params.length() * 16.0f : 0.0f);
-            var dye = shader.getUniform("DyeColor");
-            if (dye != null) {
-                Integer color = params.dyeColor();
-                if (color == null) {
-                    dye.set(-1.0f, -1.0f, -1.0f);
-                } else {
-                    dye.set(((color >> 16) & 0xFF) / 255.0f,
-                            ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f);
-                }
+    private static void draw(PoseStack ms, WorldEffectPass pass, ShaderInstance shader, PlumeRenderParams params, float time, Vec3 direction, Quaternionf orientation) {
+        if (!isBoxes(params.shape())) return;
+        set(shader, "Time", time);
+        set(shader, "Power", params.power());
+        set(shader, "Voxel", params.length() * 16.0f);
+        var dye = shader.getUniform("DyeColor");
+        if (dye != null) {
+            Integer color = params.dyeColor();
+            if (color == null) {
+                dye.set(-1.0f, -1.0f, -1.0f);
+            } else {
+                dye.set(((color >> 16) & 0xFF) / 255.0f,
+                        ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f);
             }
         }
 
@@ -125,12 +113,9 @@ public final class PlumeRenderer {
             rotateLocalDownTo(ms, dir);
         }
 
-        VertexConsumer vc = buffer.getBuffer(PlumeRenderType.plume());
-
-        if (isBoxes(params.shape())) {
-            drawBoxes(ms, vc, params, time);
-        }
-
+        var vertices = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        drawBoxes(ms, vertices, params, time);
+        pass.draw(shader, vertices.buildOrThrow());
         ms.popPose();
     }
 

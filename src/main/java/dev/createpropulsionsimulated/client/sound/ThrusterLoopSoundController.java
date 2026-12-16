@@ -36,6 +36,8 @@ public final class ThrusterLoopSoundController {
     private static final float RANGE_HYSTERESIS_BLOCKS = 8.0f;
     private static final Map<String, ThrusterSoundState> ACTIVE_SOUNDS = new HashMap<>();
     private static long lastCleanupGameTime = Long.MIN_VALUE;
+    private static long boomStart;
+    private static float boomReduction;
 
     private ThrusterLoopSoundController() {
     }
@@ -52,6 +54,21 @@ public final class ThrusterLoopSoundController {
         }
         ACTIVE_SOUNDS.clear();
         lastCleanupGameTime = Long.MIN_VALUE;
+        boomReduction = 0;
+    }
+
+    public static void duckForBoom(long now, float volume) {
+        float reduction = 0.88f * Math.clamp(volume / 0.35f, 0, 1);
+        if (reduction < 1 - boomGain(now)) return;
+        boomStart = now;
+        boomReduction = reduction;
+    }
+
+    static float boomGain(long now) {
+        long age = now - boomStart;
+        if (age < 0 || age >= 20) return 1;
+        float remaining = Math.min(1, (20 - age) / 12.0f);
+        return 1 - boomReduction * remaining;
     }
 
     /** Invalidates channels discarded by a sound-engine/device reload. */
@@ -374,6 +391,7 @@ public final class ThrusterLoopSoundController {
                 final float audibleRange = THRUSTER_SOUND_RANGE_BLOCKS * multiblockScale;
                 final float proximityFactor = (float) Math.max(0.0d, 1.0d - (distance / audibleRange));
                 this.volume = baseVolume * proximityFactor * envelopeVolume()
+                        * boomGain(blockEntity.getLevel().getGameTime())
                         * SoundMufflerBehaviour.getVolumeMultiplier(blockEntity);
             }
             // The clips are authored as a matched set; pitch-shifting only the loop makes the seam audible.

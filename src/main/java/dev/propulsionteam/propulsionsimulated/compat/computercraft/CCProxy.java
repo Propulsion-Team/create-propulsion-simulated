@@ -20,6 +20,7 @@ public class CCProxy {
     private static void registerWithDependency() {
         primaryFactory = ComputerBehaviour::new;
         registerApi(ShipAPI.class, ShipAPI::new);
+        registerApi(AerodynamicsAPI.class, AerodynamicsAPI::new);
         registerApi(ThrustersAPI.class, ThrustersAPI::new);
         registerApi(LinksAPI.class, LinksAPI::new);
     }

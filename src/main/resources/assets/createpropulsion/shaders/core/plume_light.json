@@ -1,0 +1,12 @@
+{
+  "vertex": "createpropulsion:plume_light",
+  "fragment": "createpropulsion:plume_light",
+  "attributes": ["Position", "UV0", "Color"],
+  "samplers": [
+    { "name": "SceneDepth" }
+  ],
+  "uniforms": [
+    { "name": "ViewProjection", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
+    { "name": "InverseViewProjection", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }
+  ]
+}
