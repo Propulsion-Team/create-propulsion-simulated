@@ -146,6 +146,7 @@ public class PropulsionConfig {
     public static final ModConfigSpec.BooleanValue DEBUG_THRUSTER;
     public static final ModConfigSpec.BooleanValue DEBUG_LIDAR;
     public static final ModConfigSpec.BooleanValue DEBUG_AERODYNAMICS;
+    public static final ModConfigSpec.BooleanValue DEBUG_ALL_AIRFLOW_ARROWS;
 
     static {
         //#region Common (server)
@@ -467,6 +468,7 @@ public class PropulsionConfig {
         DEBUG_LIDAR = CLIENT_BUILDER.comment("Render lidar rays. Red: block, magenta: ship, yellow: entity, cyan: nothing hit.")
                 .define("lidar", false);
         DEBUG_AERODYNAMICS = CLIENT_BUILDER.define("aerodynamics", false);
+        DEBUG_ALL_AIRFLOW_ARROWS = CLIENT_BUILDER.define("allAirflowArrows", false);
         CLIENT_BUILDER.pop();
 
         CLIENT_SPEC = CLIENT_BUILDER.build();

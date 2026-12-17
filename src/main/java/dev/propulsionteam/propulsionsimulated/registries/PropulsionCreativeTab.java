@@ -106,11 +106,8 @@ public class PropulsionCreativeTab {
         //registerSectionItem(MAIN_SECTION, "symmetric_wing", () -> PropulsionBlocks.SYMMETRIC_WING_BLOCK.get().asItem());
         //registerSectionItem(MAIN_SECTION, "tempered_wing", () -> PropulsionBlocks.TEMPERED_WING_BLOCK.get().asItem());
 
-        registerSectionItem(TOOLS_SECTION, "assembler_stick", () -> ModItems.ASSEMBLER_STICK.get());
+        registerSectionItem(TOOLS_SECTION, "creative_tool", () -> ModItems.CREATIVE_TOOL.get());
         registerSectionItem(TOOLS_SECTION, "auto_glue", () -> ModItems.AUTO_GLUE.get());
-        registerSectionItem(TOOLS_SECTION, "glued_contraption_mover", () -> ModItems.GLUED_CONTRAPTION_MOVER.get());
-        registerSectionItem(TOOLS_SECTION, "glued_contraption_cloner", () -> ModItems.GLUED_CONTRAPTION_CLONER.get());
-        registerSectionItem(TOOLS_SECTION, "contraption_remover", () -> ModItems.CONTRAPTION_REMOVER.get());
         //registerSectionItem(TOOLS_SECTION, "toolgun", () -> PropulsionItems.TOOLGUN.get());
         registerSectionItem(TOOLS_SECTION, "super_bucket", () -> PropulsionItems.SUPER_BUCKET.get());
 

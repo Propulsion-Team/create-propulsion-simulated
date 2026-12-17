@@ -1,6 +1,7 @@
 package dev.propulsionteam.propulsionsimulated.registries;
 
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
+import dev.propulsionteam.propulsionsimulated.assemblerstick.item.ToolState;
 import dev.propulsionteam.propulsionsimulated.content.propulsion_core.VectorCoreState;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +24,12 @@ public class PropulsionDataComponents {
             COMPONENTS.register("vector_core_state", () -> DataComponentType.<VectorCoreState>builder()
                     .persistent(VectorCoreState.CODEC)
                     .networkSynchronized(VectorCoreState.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToolState>> CREATIVE_TOOL_STATE =
+            COMPONENTS.register("creative_tool_state", () -> DataComponentType.<ToolState>builder()
+                    .persistent(ToolState.CODEC)
+                    .networkSynchronized(ToolState.STREAM_CODEC)
                     .build());
 
     public static void register(IEventBus modBus) {

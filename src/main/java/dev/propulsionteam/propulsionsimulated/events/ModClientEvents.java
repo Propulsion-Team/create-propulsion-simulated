@@ -8,6 +8,8 @@ import com.simibubi.create.foundation.model.ModelSwapper;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import dev.propulsionteam.propulsionsimulated.content.propulsion_core.PropulsionCoreRenderer;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionItems;
+import dev.propulsionteam.propulsionsimulated.assemblerstick.client.CreativeToolRenderer;
+import dev.propulsionteam.propulsionsimulated.assemblerstick.item.ModItems;
 import dev.createpropulsionsimulated.client.sound.ThrusterLoopSoundController;
 import dev.createpropulsionsimulated.client.sound.RcsThrusterSoundController;
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
@@ -93,6 +95,8 @@ public class ModClientEvents {
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(SimpleCustomRenderer.create(PropulsionItems.VECTOR_CORE.get(), new PropulsionCoreRenderer()),
             PropulsionItems.VECTOR_CORE.get());
+        event.registerItem(SimpleCustomRenderer.create(ModItems.CREATIVE_TOOL.get(), new CreativeToolRenderer()),
+            ModItems.CREATIVE_TOOL.get());
         event.registerFluidType(new IClientFluidTypeExtensions() {
             @Override
             public ResourceLocation getStillTexture() {

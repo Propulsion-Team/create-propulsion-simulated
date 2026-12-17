@@ -73,12 +73,17 @@ In `config/createpropulsion-client.toml`, enable the client overlay:
 ```toml
 [debug]
 aerodynamics = true
+allAirflowArrows = false
 ```
 
-1. Mount a bank of Create Encased Fans on the ground. Set them to blow toward an assembled Sable ship held in place within fan range.
-2. Stand within 32 blocks of the fans and ship. Cyan arrows show blowing air and purple arrows show suction. Only blowing fans contribute to the wind tunnel reading.
-3. Compare the estimated drag in the top-left corner while changing the hull. Keep RPM, distance and fan coverage consistent. Each fan casts four samples; only rays hitting a modeled hull face count.
+1. Mount Create Encased Fans on the ground or on a Sable sublevel. Set them to blow toward an assembled hull within fan range. Fans on a moving or rotating sublevel follow its position and orientation.
+2. Stand within 32 blocks of the fans and ship. Aim at a sublevel hit by a blowing fan to see its HUD. When you look away, the HUD disappears and the arrows follow the nearest sublevel receiving airflow.
+3. Compare the estimated drag in the top-left corner while changing the hull. Keep RPM, distance and fan coverage consistent. Each blowing fan casts four samples; only rays hitting a modeled hull face on the selected sublevel count.
 
-Yellow to red arrows show increasing load per unit area. The HUD separates estimated pressure, skin and wave drag. The cyan graph shows cross-sectional area from front to rear, scaled to the peak area shown below it. Watch for sudden steps when comparing hulls.
+By default, only blowing fan streams hitting the selected hull are visible. Set `allAirflowArrows = true` to also see suction, fan streams that miss the hull, streams hitting other sublevels, and flight airflow around nearby moving hulls. This setting only changes the arrows.
 
-With fan hits, the HUD uses fan samples and shows Mach and the profile for the fastest sample. Without fan hits, it previews the nearest ship in flight, using local north as the forward direction at rest. Estimates use the client's Mach and wave settings before physics stability limits. Sable wing blocks are excluded. The preview works independently of the common master toggle and does not apply forces or change CC:Tweaked readings.
+Small, staggered arrowheads follow the estimated airflow and fade into the wake. Faster air moves the arrowheads faster, with a cap for readability. The pale cyan lines approximate the cached outer surface and show airflow direction, not force or load.
+
+The HUD separates estimated pressure, skin and wave drag. The cyan graph shows cross-sectional area from front to rear, scaled to the peak area shown below it. Watch for sudden steps when comparing hulls.
+
+The HUD shows Mach and the profile for the fastest sample on the selected sublevel. Estimates use the client's Mach and wave settings before physics stability limits. Sable wing blocks are excluded. The preview works independently of the common master toggle and does not apply forces or change CC:Tweaked readings.

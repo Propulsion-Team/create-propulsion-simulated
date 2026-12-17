@@ -15,7 +15,6 @@
         "FluidNetworkMixin",
         "RecipeManagerMixin",
         "RedstoneLinkNetworkHandlerMixin",
-        "SchematicPlacePacketMixin",
         "VelocitySensorBlockEntityMixin",
         "VelocitySensorDisplaySourceMixin"
     ],

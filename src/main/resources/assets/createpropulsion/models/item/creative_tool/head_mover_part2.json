@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "t0": "createpropulsion:item/creative_tool/head_mover_0",
+    "particle": "createpropulsion:item/creative_tool/head_mover_0"
+  },
+  "elements": [
+    {
+      "from": [
+        6.02601,
+        11.00423,
+        12.46893
+      ],
+      "to": [
+        7.02601,
+        15.00423,
+        13.46893
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            6,
+            8,
+            8
+          ],
+          "texture": "#t0"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            7.5,
+            7,
+            9.5
+          ],
+          "texture": "#t0"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            8.5,
+            2
+          ],
+          "texture": "#t0"
+        },
+        "west": {
+          "uv": [
+            8,
+            2,
+            8.5,
+            4
+          ],
+          "texture": "#t0"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            1,
+            9,
+            1.5
+          ],
+          "texture": "#t0"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            8.5,
+            2,
+            9
+          ],
+          "texture": "#t0"
+        }
+      }
+    }
+  ]
+}

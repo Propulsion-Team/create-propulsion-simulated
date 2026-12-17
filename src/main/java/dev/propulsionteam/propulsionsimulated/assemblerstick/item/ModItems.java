@@ -1,24 +1,27 @@
 package dev.propulsionteam.propulsionsimulated.assemblerstick.item;
 
 import dev.propulsionteam.propulsionsimulated.CreatePropulsion;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
+import java.util.List;
+
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePropulsion.ID);
 
-    public static final DeferredHolder<Item, AssemblerStickItem> ASSEMBLER_STICK = ITEMS.register("assembler_stick",
-            () -> new AssemblerStickItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, CreativeToolItem> CREATIVE_TOOL = ITEMS.register("creative_tool",
+            () -> new CreativeToolItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, AutoGlueItem> AUTO_GLUE = ITEMS.register("auto_glue",
             () -> new AutoGlueItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, GluedContraptionMoverItem> GLUED_CONTRAPTION_MOVER = ITEMS.register("glued_contraption_mover",
-            () -> new GluedContraptionMoverItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, GluedContraptionClonerItem> GLUED_CONTRAPTION_CLONER = ITEMS.register("glued_contraption_cloner",
-            () -> new GluedContraptionClonerItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, ContraptionRemoverItem> CONTRAPTION_REMOVER = ITEMS.register("contraption_remover",
-            () -> new ContraptionRemoverItem(new Item.Properties().stacksTo(1)));
+
+    static {
+        for (final String legacy : List.of("assembler_stick", "glued_contraption_mover", "glued_contraption_cloner", "contraption_remover")) {
+            ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(CreatePropulsion.ID, legacy), CREATIVE_TOOL.getId());
+        }
+    }
 
     private ModItems() {
     }

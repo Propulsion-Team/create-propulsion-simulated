@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -31,7 +30,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.joml.Vector3d;
 
@@ -48,83 +46,29 @@ public final class AssemblerStickInteractionHandler {
 
     @SubscribeEvent
     public static void onRightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
-        final boolean usingAssemblerStick = event.getItemStack().is(ModItems.ASSEMBLER_STICK.get());
-        final boolean usingAutoGlue = event.getItemStack().is(ModItems.AUTO_GLUE.get());
-        final boolean usingMover = event.getItemStack().is(ModItems.GLUED_CONTRAPTION_MOVER.get());
-        final boolean usingCloner = event.getItemStack().is(ModItems.GLUED_CONTRAPTION_CLONER.get());
-        final boolean usingRemover = event.getItemStack().is(ModItems.CONTRAPTION_REMOVER.get());
-        if (!usingAssemblerStick && !usingAutoGlue && !usingMover && !usingCloner && !usingRemover) {
+        if (!event.getItemStack().is(ModItems.AUTO_GLUE.get())) {
             return;
         }
-        final Item usedItem;
-        if (usingMover) {
-            usedItem = ModItems.GLUED_CONTRAPTION_MOVER.get();
-        } else if (usingCloner) {
-            usedItem = ModItems.GLUED_CONTRAPTION_CLONER.get();
-        } else if (usingRemover) {
-            usedItem = ModItems.CONTRAPTION_REMOVER.get();
-        } else if (usingAutoGlue) {
-            usedItem = ModItems.AUTO_GLUE.get();
-        } else {
-            usedItem = ModItems.ASSEMBLER_STICK.get();
-        }
 
+        event.setCanceled(true);
         if (event.getLevel().isClientSide()) {
             event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
             return;
         }
 
-        if (!(event.getEntity() instanceof final ServerPlayer player)) {
-            event.setCancellationResult(InteractionResult.FAIL);
-            event.setCanceled(true);
-            return;
-        }
-
-        if (player.isSpectator() || player.getCooldowns().isOnCooldown(usedItem)) {
-            event.setCancellationResult(InteractionResult.FAIL);
-            event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
+        if (!(event.getEntity() instanceof final ServerPlayer player)
+                || player.isSpectator()
+                || player.getCooldowns().isOnCooldown(ModItems.AUTO_GLUE.get())) {
             return;
         }
 
         final ServerLevel level = (ServerLevel) event.getLevel();
         final BlockPos clickedPos = event.getPos();
-
-        if (!level.isLoaded(clickedPos)) {
-            event.setCancellationResult(InteractionResult.FAIL);
-            event.setCanceled(true);
-            return;
-        }
-
-        final boolean success;
-        if (usingMover || usingCloner || usingRemover) {
-            if (!ModList.get().isLoaded("create")) {
-                player.displayClientMessage(Component.translatable("message.assemblystick.mover_create_missing"), true);
-                success = false;
-            } else if (usingRemover) {
-                success = GluedContraptionMoverService.tryHardWipe(level, player, clickedPos);
-            } else {
-                success = GluedContraptionMoverService.tryPrepare(level, player, clickedPos, event.getHand(), usingMover);
-            }
-        } else if (usingAutoGlue) {
-            success = tryAutoGlue(level, player, clickedPos);
-        } else {
-            final SubLevel containing = Sable.HELPER.getContaining(level, clickedPos);
-            if (containing instanceof final ServerSubLevel serverSubLevel) {
-                success = tryDisassemble(level, player, serverSubLevel, clickedPos);
-            } else {
-                success = tryAssemble(level, player, clickedPos);
-            }
-        }
-
-        if (success) {
-            player.getCooldowns().addCooldown(usedItem, COOLDOWN_TICKS);
+        if (level.isLoaded(clickedPos) && tryAutoGlue(level, player, clickedPos)) {
+            player.getCooldowns().addCooldown(ModItems.AUTO_GLUE.get(), COOLDOWN_TICKS);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else {
-            event.setCancellationResult(InteractionResult.FAIL);
         }
-
-        event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -276,7 +220,7 @@ public final class AssemblerStickInteractionHandler {
         return removedAny;
     }
 
-    private static boolean tryAssemble(final ServerLevel level, final ServerPlayer player, final BlockPos clickedPos) {
+    static boolean tryAssemble(final ServerLevel level, final ServerPlayer player, final BlockPos clickedPos) {
         if (level.getBlockState(clickedPos).isAir()) {
             return false;
         }
@@ -293,7 +237,7 @@ public final class AssemblerStickInteractionHandler {
         }
     }
 
-    private static boolean tryDisassemble(final ServerLevel level, final ServerPlayer player, final ServerSubLevel subLevel, final BlockPos clickedPos) {
+    static boolean tryDisassemble(final ServerLevel level, final ServerPlayer player, final ServerSubLevel subLevel, final BlockPos clickedPos) {
         try {
             validateDisassembly(level, subLevel);
         } catch (final AssemblyException e) {

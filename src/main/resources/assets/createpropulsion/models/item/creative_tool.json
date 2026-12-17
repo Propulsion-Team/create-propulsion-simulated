@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "gui_light": "side",
+  "textures": {
+    "particle": "createpropulsion:item/creative_tool/handle_0"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        1.25
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        179.99,
+        -0.01,
+        179.89
+      ],
+      "translation": [
+        0.0,
+        -0.01,
+        1.25
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -19.25,
+        90,
+        5
+      ],
+      "translation": [
+        -1.25,
+        2.1,
+        1.8
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        19.25,
+        -90,
+        30
+      ],
+      "translation": [
+        -0.0,
+        1.71,
+        0.89
+      ]
+    },
+    "gui": {
+      "rotation": [
+        20,
+        30,
+        -45
+      ],
+      "translation": [
+        -1.5,
+        -1.92,
+        0.22
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -1.75,
+        -0.0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -1.86,
+        -1.86,
+        -0.0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}
