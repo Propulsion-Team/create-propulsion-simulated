@@ -53,6 +53,32 @@ class AerodynamicsTest {
     }
 
     @Test
+    void fallingBlocksRetainImpactSpeedAndRespondToMass() {
+        var block = HullBuilder.build(List.of(new HullBuilder.Box(new AABB(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5), false)));
+        double freeFall = Math.sqrt(2 * 11 * 64);
+        double normal = dropSpeed(block, 1);
+        double heavy = dropSpeed(block, 4);
+        assertTrue(normal > freeFall * 0.85, "1 kpg impact speed: " + normal);
+        assertTrue(heavy > freeFall * 0.95, "4 kpg impact speed: " + heavy);
+        assertTrue(normal < heavy && heavy < freeFall);
+    }
+
+    private static double dropSpeed(List<HullBuilder.Panel> panels, double mass) {
+        var loads = new AerodynamicForces();
+        var velocity = new Vector3d();
+        var inverseInertia = new Matrix3d().scaling(6 / mass);
+        double dt = 0.01;
+        double height = 64;
+        for (int i = 0; i < 2000 && height > 0; i++) {
+            loads.solve(panels, ZERO, velocity, ZERO, model(velocity.y, 1), dt, 1 / mass, inverseInertia, null);
+            velocity.y += (loads.force.y / mass - 11) * dt;
+            height += velocity.y * dt;
+        }
+        assertTrue(height <= 0);
+        return -velocity.y;
+    }
+
+    @Test
     void movingCenterOfMassChangesTorqueButNotTranslationalDrag() {
         var loads = new AerodynamicForces();
         var center = new Vector3d(0, 0.5, 0);
