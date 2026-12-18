@@ -355,7 +355,7 @@ public class ThrusterFuelManager extends SimpleJsonResourceReloadListener {
         for (ResourceLocation fluidId : consumptionOverrides.keySet()) {
             Fluid fluid = BuiltInRegistries.FLUID.get(fluidId);
             if (fluid == null || fluid == Fluids.EMPTY) {
-                LOGGER.warn("[{}] Ignoring fuel config override for '{}': fluid is not registered.", CreatePropulsion.ID, fluidId);
+                LOGGER.debug("[{}] Ignoring fuel config override for '{}': fluid is not registered.", CreatePropulsion.ID, fluidId);
                 missingConfigFluidIds++;
                 continue;
             }

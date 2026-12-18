@@ -37,7 +37,22 @@ public final class PropulsionItemToggles {
         return paths;
     }
 
+    public static boolean anyItemDisabled() {
+        if (!PropulsionConfig.COMMON_SPEC.isLoaded()) {
+            return false;
+        }
+        for (var value : PropulsionConfig.ITEM_ENABLED.values()) {
+            if (!value.get()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static List<RecipeHolder<?>> filterRecipes(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries) {
+        if (!anyItemDisabled()) {
+            return null;
+        }
         List<RecipeHolder<?>> kept = new ArrayList<>(recipes.size());
         int removed = 0;
         for (RecipeHolder<?> holder : recipes) {

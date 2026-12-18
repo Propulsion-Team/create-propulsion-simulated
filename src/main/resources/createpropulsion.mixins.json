@@ -13,13 +13,14 @@
         "CreativeModeTabMixin",
         "FluidShellProjectileMixin",
         "FluidNetworkMixin",
-        "RecipeManagerMixin",
+        "ReloadableServerResourcesMixin",
         "RedstoneLinkNetworkHandlerMixin",
         "VelocitySensorBlockEntityMixin",
         "VelocitySensorDisplaySourceMixin"
     ],
     "client": [
         "client.AerodynamicPlotMixin",
+        "client.LinkedControllerClientHandlerMixin",
         "client.ParticleTrackingAccessor",
         "client.CreativeModeInventoryScreenMixin",
         "client.SimulatedCreativeTabMixin"

@@ -130,7 +130,7 @@ public class CoralGeneratorFuelManager extends SimpleJsonResourceReloadListener 
             Fluid fluid = BuiltInRegistries.FLUID.get(fluidLocation);
             fluid = SafeFluidConversion.toStill(fluid);
             if (fluid == Fluids.EMPTY) {
-                LOGGER.warn("[{}] Ignoring coral config entry for unknown fluid '{}'.", CreatePropulsion.ID, rawEntry);
+                LOGGER.debug("[{}] Ignoring coral config entry for unknown fluid '{}'.", CreatePropulsion.ID, rawEntry);
                 continue;
             }
 
