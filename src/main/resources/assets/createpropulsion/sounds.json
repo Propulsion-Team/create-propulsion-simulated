@@ -1,4 +1,16 @@
 {
+  "heartbeat": {
+    "subtitle": "createpropulsion.subtitle.heartbeat",
+    "sounds": [
+      { "name": "createpropulsion:single_heartbeat", "preload": true }
+    ]
+  },
+  "ear_ringing": {
+    "subtitle": "createpropulsion.subtitle.ear_ringing",
+    "sounds": [
+      { "name": "createpropulsion:ear_ringing", "preload": true }
+    ]
+  },
   "sonic_boom": {
     "subtitle": "createpropulsion.subtitle.sonic_boom",
     "sounds": [

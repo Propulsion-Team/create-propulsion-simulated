@@ -38,6 +38,16 @@ public class PropulsionConfig {
     public static final ModConfigSpec.BooleanValue WAVE_DRAG;
     public static final ModConfigSpec.DoubleValue SPEED_OF_SOUND;
     public static final ModConfigSpec.BooleanValue SONIC_BOOM;
+    public static final ModConfigSpec.BooleanValue G_FORCES;
+    public static final ModConfigSpec.DoubleValue POSITIVE_G_TOLERANCE;
+    public static final ModConfigSpec.DoubleValue NEGATIVE_G_TOLERANCE;
+    public static final ModConfigSpec.DoubleValue G_RECOVERY;
+    public static final ModConfigSpec.BooleanValue G_INPUT_RESISTANCE;
+    public static final ModConfigSpec.BooleanValue G_LOSS_OF_CONSCIOUSNESS;
+    public static final ModConfigSpec.DoubleValue G_VISUAL_INTENSITY;
+    public static final ModConfigSpec.BooleanValue G_BLUR;
+    public static final ModConfigSpec.BooleanValue G_HEARTBEAT;
+    public static final ModConfigSpec.BooleanValue G_EAR_RINGING;
     public static final ModConfigSpec.BooleanValue SONIC_BOOM_VISUALS;
     public static final ModConfigSpec.BooleanValue PERSISTENT_SHOCK_CONE;
     public static final ModConfigSpec.DoubleValue SONIC_BOOM_VOLUME;
@@ -147,6 +157,7 @@ public class PropulsionConfig {
     public static final ModConfigSpec.BooleanValue DEBUG_LIDAR;
     public static final ModConfigSpec.BooleanValue DEBUG_AERODYNAMICS;
     public static final ModConfigSpec.BooleanValue DEBUG_ALL_AIRFLOW_ARROWS;
+    public static final ModConfigSpec.BooleanValue DEBUG_G_FORCES;
 
     static {
         //#region Common (server)
@@ -156,6 +167,14 @@ public class PropulsionConfig {
         WAVE_DRAG = COMMON_BUILDER.define("waveDrag", true);
         SPEED_OF_SOUND = COMMON_BUILDER.defineInRange("speedOfSound", 343.0, 1.0, 100000.0);
         SONIC_BOOM = COMMON_BUILDER.define("sonicBoom", true);
+        COMMON_BUILDER.push("gForces");
+        G_FORCES = COMMON_BUILDER.define("enabled", false);
+        POSITIVE_G_TOLERANCE = COMMON_BUILDER.defineInRange("positiveTolerance", 2.0, 0.1, 10.0);
+        NEGATIVE_G_TOLERANCE = COMMON_BUILDER.defineInRange("negativeTolerance", 2.0, 0.1, 10.0);
+        G_RECOVERY = COMMON_BUILDER.defineInRange("recoveryMultiplier", 1.0, 0.1, 10.0);
+        G_INPUT_RESISTANCE = COMMON_BUILDER.define("inputResistance", true);
+        G_LOSS_OF_CONSCIOUSNESS = COMMON_BUILDER.define("lossOfConsciousness", true);
+        COMMON_BUILDER.pop();
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.comment("Settings shared by all thrusters. All thrust values are in pN, the unit shown on goggles tooltips.")
@@ -402,6 +421,13 @@ public class PropulsionConfig {
         SONIC_BOOM_VOLUME = CLIENT_BUILDER.defineInRange("volume", 1.0, 0.0, 2.0);
         CLIENT_BUILDER.pop();
 
+        CLIENT_BUILDER.push("gForces");
+        G_VISUAL_INTENSITY = CLIENT_BUILDER.defineInRange("visualIntensity", 1.0, 0.0, 1.0);
+        G_BLUR = CLIENT_BUILDER.define("blur", true);
+        G_HEARTBEAT = CLIENT_BUILDER.define("heartbeat", true);
+        G_EAR_RINGING = CLIENT_BUILDER.define("earRinging", true);
+        CLIENT_BUILDER.pop();
+
         CLIENT_BUILDER.comment("Thruster plume rendering.").push("thrusterPlumes");
         PLUME_RENDER_MODE = CLIENT_BUILDER.comment("Particle uses particle effects; Shader uses the voxel plume with optional dynamic lighting.")
                 .defineEnum("renderMode", PlumeRenderMode.PARTICLE, PlumeRenderMode::isValid);
@@ -469,6 +495,7 @@ public class PropulsionConfig {
                 .define("lidar", false);
         DEBUG_AERODYNAMICS = CLIENT_BUILDER.define("aerodynamics", false);
         DEBUG_ALL_AIRFLOW_ARROWS = CLIENT_BUILDER.define("allAirflowArrows", false);
+        DEBUG_G_FORCES = CLIENT_BUILDER.define("gForces", false);
         CLIENT_BUILDER.pop();
 
         CLIENT_SPEC = CLIENT_BUILDER.build();

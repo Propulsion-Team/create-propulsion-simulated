@@ -8,12 +8,13 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class PropulsionPackets {
-    private static final String NETWORK_PROTOCOL_VERSION = "10";
+    private static final String NETWORK_PROTOCOL_VERSION = "11";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(NETWORK_PROTOCOL_VERSION);
         registrar.playToClient(ToolSelectionPacket.TYPE, ToolSelectionPacket.STREAM_CODEC, ToolSelectionPacket::handle);
         registrar.playToClient(SonicBoomPacket.TYPE, SonicBoomPacket.STREAM_CODEC, SonicBoomPacket::handle);
+        registrar.playToClient(GForceStatePacket.TYPE, GForceStatePacket.STREAM_CODEC, GForceStatePacket::handle);
         registrar.playToClient(ShockConePacket.TYPE, ShockConePacket.STREAM_CODEC, ShockConePacket::handle);
         registrar.playToClient(
             SyncThrusterFuelsPacket.TYPE,

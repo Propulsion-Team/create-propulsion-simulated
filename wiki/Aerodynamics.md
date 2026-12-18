@@ -13,7 +13,9 @@ sonicBoom = true
 
 `enabled` defaults to `false`; the other values shown are their defaults. If you previously enabled `thrusterGeneral.aerodynamics`, move that value to `aerodynamics.enabled`. This toggle replaces `propulsionDrag`, `maxPropulsionSpeed`, `useAtmosphericPressure` and `atmosphericPressureAmount`. Old numeric values are not converted. The old propulsion speed cap is removed even when aerodynamics is off.
 
-With aerodynamics on, moving Sable constructions experience hull drag even with their engines off. Broader fronts produce more drag. Stepped noses can reduce drag, and off-center surfaces can turn the ship. Pressure drag and skin friction grow with the square of airspeed until stability limits apply.
+With aerodynamics on, moving Sable constructions experience hull drag even with their engines off. Broader fronts produce more drag. Stepped noses can reduce drag, and off-center surfaces can turn the ship.
+
+Pressure drag and skin friction use a speed-squared model. To let falling blocks build up impact speed, both use 1% of the full coefficients up to 40 blocks/s, rising smoothly to full strength at 160 blocks/s. This applies in every direction, including in the wind tunnel. A heavier block loses less speed than a lighter block of the same shape.
 
 The solver samples the outer collision shapes from six directions and estimates slopes from neighboring depths. It merges the samples into at most 216 panels per construction. Sheltered surfaces are approximated by the outer silhouette. Changes to the plot trigger a background rebuild; the previous hull remains in use until the new one is ready.
 
@@ -22,6 +24,41 @@ Sable pressure scales hull drag. At standard pressure, chemical thrusters delive
 If Realistic Aerodynamics or Sable Atmospheric Effects has its server solver enabled, Propulsion defers hull drag to it. If its setting cannot be read, Propulsion assumes it is enabled. Thruster pressure effects still follow the Propulsion toggle.
 
 Computers can read hull loads and air conditions with `aerodynamics.getState()` through the [CC:Tweaked aerodynamics API](ComputerCraft-Ship-API.md#aerodynamics).
+
+## Player G-forces
+
+Enable G-forces in `config/createpropulsion-common.toml` on the server or in single-player. They default to off and work independently of hull drag, including in vacuum.
+
+```toml
+[aerodynamics.gForces]
+enabled = true
+positiveTolerance = 2.0
+negativeTolerance = 2.0
+recoveryMultiplier = 1.0
+inputResistance = true
+lossOfConsciousness = true
+```
+
+The server measures acceleration at each rider's position, including turns and changes in rotation. Sable's local gravity is subtracted, and the result is measured along the sublevel's up axis. In default gravity, upright level flight reads +1 G, free fall 0 G and inverted level flight −1 G. One G is Sable's standard 11 blocks/s². Sideways and fore–aft acceleration contribute to strain at half strength.
+
+Positive G progressively narrows and desaturates vision. Negative G causes redout. Brief spikes are filtered. With the default tolerances, strain builds above +7 G or below −2 G. From rest, blackout takes about 16 seconds at +10 G or 10 seconds at −4 G. Repeating a maneuver before recovering shortens that time. Full recovery from maximum strain takes about five seconds at +1 G.
+
+Higher tolerance values reduce the effect of the corresponding load. Higher `recoveryMultiplier` speeds recovery. With `inputResistance` enabled, movement and mouse-driven controls get heavier. Loss of consciousness temporarily blocks movement, turning and Create linked controller inputs. Menus and dismount remain available. Set `lossOfConsciousness = false` to keep partial effects without a full blackout.
+
+Client options in `config/createpropulsion-client.toml`:
+
+```toml
+[gForces]
+visualIntensity = 1.0
+blur = true
+heartbeat = true
+earRinging = true
+
+[debug]
+gForces = false
+```
+
+`visualIntensity` ranges from 0 to 1 and blends the effect over the world before the HUD. Both sounds use the Players volume slider. Set `debug.gForces = true` to see signed G and accumulated strain in the lower-left corner while aboard a sublevel.
 
 ## High-speed flight
 

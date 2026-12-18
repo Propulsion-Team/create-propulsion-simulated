@@ -14,6 +14,8 @@ public class PropulsionSoundEvents {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RCS_LOOP = register("rcs_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> SONIC_BOOM = register("sonic_boom");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EAR_RINGING = register("ear_ringing");
     public static final DeferredHolder<SoundEvent, SoundEvent> RCS_OFF = register("rcs_off");
     public static final DeferredHolder<SoundEvent, SoundEvent> THRUSTER_STARTUP = register("thruster_startup");
     public static final DeferredHolder<SoundEvent, SoundEvent> THRUSTER_LOOP = SOUND_EVENTS.register(
