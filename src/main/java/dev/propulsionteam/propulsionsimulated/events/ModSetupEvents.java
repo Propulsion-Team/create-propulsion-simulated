@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 public class ModSetupEvents {
+    public static final ThreadLocal<Boolean> PROPELLER_ASSEMBLY = ThreadLocal.withInitial(() -> false);
+
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             BlockMovementChecks.registerAttachedCheck(ModSetupEvents::wingAttachment);
@@ -40,7 +42,7 @@ public class ModSetupEvents {
     }
 
     private static BlockMovementChecks.CheckResult wingAttachment(BlockState state, Level level, BlockPos pos, Direction direction) {
-        if (state.getBlock() instanceof BlockSubLevelLiftProvider wing
+        if (PROPELLER_ASSEMBLY.get() && state.getBlock() instanceof BlockSubLevelLiftProvider wing
                 && (wing instanceof WingBlock || wing instanceof SymWingBlock
                 || wing instanceof CopycatWingBlock || wing instanceof SymCopycatWingBlock)) {
             return BlockMovementChecks.CheckResult.of(direction.getAxis() != wing.sable$getNormal(state).getAxis());
