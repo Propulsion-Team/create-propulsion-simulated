@@ -1,5 +1,6 @@
 {
     "createpropulsion.debug.mach": "Mach %s | %s | Est. drag %s pN",
+    "createpropulsion.debug.g_forces": "%s G | Strain %s%%",
     "createpropulsion.debug.drag": "Pressure %s | Skin %s | Wave %s pN",
     "createpropulsion.debug.profile": "Front → rear | Peak area %s m²",
     "createpropulsion.debug.regime.subsonic": "Subsonic",
@@ -159,6 +160,8 @@
     "createpropulsion.gui.goggles.creative_thruster.particle.plasma": "Plasma",
     "createpropulsion.subtitle.thruster_loop": "Thruster roaring",
     "createpropulsion.subtitle.sonic_boom": "Sonic boom",
+    "createpropulsion.subtitle.heartbeat": "Heart beats",
+    "createpropulsion.subtitle.ear_ringing": "Ears ring",
     "createpropulsion.thruster.tooltip.summary": "Provides directional thrust when powered by redstone and fueled with Turpentine.",
     "createpropulsion.redstone_converter.tooltip.summary": "Converts redstone signal strength into a configurable redstone output signal.",
     "createpropulsion.creative_thruster.tooltip.summary": "Infinite-fuel thruster with configurable output and particle mode cycling via wrench.",
